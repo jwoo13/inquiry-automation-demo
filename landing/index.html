@@ -5,130 +5,190 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>샘플인테리어 · 문의 자동 처리 데모</title>
 <meta name="description" content="문의를 남기면 AI가 유형·긴급도·요약·답변 초안을 정리하고 담당자에게 알리는 업무 자동화 데모입니다. 샘플인테리어는 데모용 가상 업체입니다.">
+<!-- 글꼴: Pretendard (SIL OFL). 불러오지 못하면 시스템 글꼴로 보입니다. -->
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
+  /*
+    디자인: 인테리어 현장에서 쓰는 서류(도면 치수선, 공정표, 견적서)처럼
+    검정 선과 흰 바탕, 포인트 색은 초록 하나만 씁니다.
+  */
   :root {
-    --bg: #faf7f2;
-    --surface: #ffffff;
-    --ink: #1f2328;
-    --muted: #5f6672;
-    --line: #e7e1d8;
-    --accent: #2f5d50;
-    --accent-ink: #ffffff;
-    --accent-soft: #e6efeb;
-    --warn: #b42318;
-    --warn-soft: #fdecea;
-    --mid: #8a5a00;
-    --mid-soft: #fdf3dc;
-    --radius: 14px;
-    --shadow: 0 1px 2px rgba(31, 35, 40, .06), 0 8px 24px rgba(31, 35, 40, .06);
+    --ink: #151a18;
+    --paper: #ffffff;
+    --tint: #f3f3ef;
+    --muted: #646a66;
+    --hair: #d5d7d2;
+    --field: #b9bdb8;
+    --brand: #2f5d50;
+    --urgent: #b42318;
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body {
     margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", sans-serif;
+    font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
     color: var(--ink);
-    background: var(--bg);
+    background: var(--paper);
     line-height: 1.6;
     word-break: keep-all;
+    -webkit-font-smoothing: antialiased;
   }
-  a { color: var(--accent); }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+  a { color: var(--brand); }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 40px; }
 
-  .demo-bar {
-    background: var(--ink); color: #f4f1ec; font-size: 13px; text-align: center; padding: 8px 16px;
-  }
-  .demo-bar strong { color: #ffd88a; }
+  /* ---------- 데모 안내 줄 ---------- */
+  .demo-bar { background: var(--ink); color: #c9ccc8; font-size: 13px; text-align: center; padding: 9px 16px; letter-spacing: -.01em; }
+  .demo-bar strong { color: #fff; font-weight: 700; }
 
-  header.top { padding: 18px 0; }
-  header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  .logo { font-weight: 800; font-size: 20px; letter-spacing: -0.02em; }
-  .logo span { color: var(--accent); }
-  .tag { font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; background: var(--surface); }
+  /* ---------- 머리글 ---------- */
+  header.top { border-bottom: 1px solid var(--ink); }
+  header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 68px; }
+  .logo { font-weight: 900; font-size: 21px; letter-spacing: -.04em; }
+  .logo small { font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: .18em; margin-left: 10px; }
+  nav.top-nav { display: flex; align-items: center; gap: 28px; font-size: 15px; font-weight: 600; }
+  nav.top-nav a { color: var(--ink); text-decoration: none; }
+  nav.top-nav a:hover { color: var(--brand); }
+  .tag { font-size: 12px; font-weight: 700; letter-spacing: .04em; border: 1px solid var(--ink); padding: 4px 10px; }
 
-  .hero { padding: 36px 0 28px; }
-  .hero .wrap { display: grid; grid-template-columns: 1.25fr 1fr; gap: 28px; align-items: center; }
-  .hero h1 { font-size: clamp(28px, 4vw, 42px); line-height: 1.25; margin: 0 0 14px; letter-spacing: -0.03em; }
-  .hero p.lead { color: var(--muted); font-size: 17px; margin: 0 0 22px; }
+  /* ---------- 첫 화면 ---------- */
+  .hero { padding: 72px 0 80px; }
+  .hero .wrap { display: grid; grid-template-columns: 7fr 5fr; gap: 64px; align-items: end; }
+  .kicker { font-size: 14px; font-weight: 700; letter-spacing: .02em; color: var(--brand); margin: 0 0 22px; }
+  .hero h1 { font-size: clamp(40px, 5.4vw, 76px); line-height: 1.08; font-weight: 900; letter-spacing: -.05em; margin: 0 0 28px; }
+  .hero p.lead { color: var(--muted); font-size: 18px; margin: 0 0 32px; max-width: 30em; }
+  .hero-foot { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
+  .scope { display: flex; gap: 0; list-style: none; margin: 0; padding: 0; font-size: 14px; font-weight: 600; color: var(--muted); }
+  .scope li + li::before { content: ""; display: inline-block; width: 1px; height: 12px; background: var(--field); margin: 0 12px; vertical-align: -1px; }
+
   .btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    border: 0; border-radius: 10px; padding: 12px 18px; font: inherit; font-weight: 700; cursor: pointer;
-    background: var(--accent); color: var(--accent-ink); text-decoration: none;
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    border: 0; border-radius: 0; padding: 0 26px; height: 54px; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer;
+    background: var(--brand); color: #fff; text-decoration: none; letter-spacing: -.01em;
   }
-  .btn:hover { filter: brightness(1.08); }
-  .btn.secondary { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
-  .btn:disabled { opacity: .6; cursor: progress; }
-  .about-demo {
-    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow);
-  }
-  .about-demo h2 { font-size: 15px; margin: 0 0 8px; color: var(--accent); }
-  .about-demo p { margin: 0 0 10px; font-size: 14px; color: var(--muted); }
-  .metric { font-weight: 800; font-size: 15px; color: var(--ink); background: var(--accent-soft); border-radius: 10px; padding: 10px 12px; }
+  .btn:hover { background: #24493f; }
+  .btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .btn.secondary { height: 40px; padding: 0 14px; font-size: 14px; font-weight: 600; background: var(--paper); color: var(--ink); border: 1px solid var(--ink); }
+  .btn.secondary:hover { background: var(--tint); }
+  .btn:disabled { opacity: .7; cursor: progress; }
 
-  section.how { padding: 18px 0 8px; }
-  section.how h2, section.contact h2 { font-size: 22px; margin: 0 0 14px; letter-spacing: -0.02em; }
-  .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; list-style: none; padding: 0; margin: 0; counter-reset: step; }
-  .steps li {
-    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; font-size: 14px; position: relative;
-  }
-  .steps li::before {
-    counter-increment: step; content: counter(step);
-    display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
-    background: var(--accent); color: #fff; font-weight: 800; font-size: 13px; margin-bottom: 8px;
-  }
-  .steps b { display: block; margin-bottom: 4px; }
-  .steps span { color: var(--muted); }
+  .about-demo { border: 1.5px solid var(--ink); }
+  .about-demo .ad-hd { display: flex; justify-content: space-between; align-items: center; padding: 10px 18px; border-bottom: 1px solid var(--ink); font-size: 12px; font-weight: 700; letter-spacing: .18em; }
+  .about-demo .ad-hd span:last-child { color: var(--brand); }
+  .about-demo .ad-bd { padding: 20px 18px 22px; }
+  .about-demo h2 { font-size: 20px; font-weight: 800; letter-spacing: -.03em; margin: 0 0 10px; }
+  .about-demo p { margin: 0; font-size: 15px; color: var(--muted); }
+  .about-demo p b { color: var(--ink); font-weight: 700; }
+  .metric { border-top: 1px solid var(--ink); padding: 18px 18px 20px; }
+  .metric .dim { position: relative; height: 12px; margin: 0 0 12px; }
+  .metric .dim::before { content: ""; position: absolute; left: 0; right: 0; top: 5px; height: 1.5px; background: var(--ink); }
+  .metric .dim::after, .metric .dim i { content: ""; position: absolute; top: 0; width: 1.5px; height: 12px; background: var(--ink); }
+  .metric .dim::after { left: 0; }
+  .metric .dim i { right: 0; }
+  .metric small { display: block; font-size: 13px; font-weight: 700; letter-spacing: 0; color: var(--muted); margin-bottom: 4px; }
+  .metric strong { font-size: 19px; font-weight: 800; letter-spacing: -.03em; }
+  .metric strong em { font-style: normal; color: var(--brand); }
 
-  section.contact { padding: 30px 0 40px; }
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
-  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); }
-  .card h3 { margin: 0 0 4px; font-size: 18px; }
-  .hint { font-size: 13px; color: var(--muted); margin: 0 0 16px; }
-  .warn-note { font-size: 13px; color: var(--warn); background: var(--warn-soft); border-radius: 8px; padding: 8px 10px; margin: 0 0 14px; }
+  /* ---------- 공통 머리말: 번호, 영문 라벨, 제목, 굵은 선 ---------- */
+  .sec-hd { display: flex; align-items: flex-end; gap: 18px; margin-bottom: 16px; }
+  .sec-hd .no { font-size: 76px; line-height: .78; font-weight: 200; letter-spacing: -.04em; margin-left: -4px; }
+  .sec-hd .cap { display: flex; flex-direction: column; gap: 2px; }
+  .sec-hd .cap b { font-size: 12px; font-weight: 700; letter-spacing: .22em; color: var(--brand); }
+  .sec-hd .cap span { font-size: 14px; color: var(--muted); line-height: 1.2; }
+  .sec-title { font-size: clamp(28px, 3vw, 40px); font-weight: 900; letter-spacing: -.045em; line-height: 1.2; margin: 0 0 20px; }
+  .rule { height: 2px; background: var(--ink); }
 
-  form .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  /* ---------- 작동 방식: 공정표처럼 한 줄 ---------- */
+  section.how { padding: 24px 0 88px; }
+  .steps { display: grid; grid-template-columns: repeat(5, 1fr); list-style: none; padding: 0; margin: 0; counter-reset: step; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--hair); }
+  .steps li { position: relative; padding: 22px 20px 26px 0; font-size: 15px; }
+  .steps li + li { padding-left: 20px; border-left: 1px solid var(--hair); }
+  .steps li::before { counter-increment: step; content: "0" counter(step); display: block; font-size: 13px; font-weight: 700; letter-spacing: .1em; color: var(--muted); margin-bottom: 12px; }
+  .steps li::after { content: ""; position: absolute; top: -4.5px; left: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--ink); }
+  .steps li + li::after { left: -4px; }
+  .steps li:nth-child(4)::after { background: var(--brand); width: 12px; height: 12px; top: -6.5px; left: -6px; }
+  .steps b { display: block; font-size: 19px; font-weight: 800; letter-spacing: -.03em; margin-bottom: 6px; }
+  .steps span { color: var(--muted); display: block; line-height: 1.55; }
+
+  /* ---------- 문의 ---------- */
+  section.contact { padding: 24px 0 88px; }
+  .grid2 { display: grid; grid-template-columns: 5fr 6fr; gap: 48px; align-items: start; margin-top: 26px; }
+  .pane-hd { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 10px; border-bottom: 1px solid var(--ink); margin-bottom: 14px; }
+  .pane-hd h3 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -.03em; }
+  .pane-hd span { font-size: 11px; font-weight: 700; letter-spacing: .2em; color: var(--muted); }
+  .pane { padding-top: 22px; }
+  .pane.result { background: var(--tint); padding: 22px 26px 26px; }
+  .hint { font-size: 14px; color: var(--muted); margin: 0 0 14px; }
+  .warn-note { font-size: 13px; font-weight: 600; border-left: 3px solid var(--ink); padding: 1px 0 1px 10px; margin: 0 0 18px; }
+
+  .examples { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; }
+  .examples > span { font-size: 13px; font-weight: 700; margin-right: 6px; }
+  form .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
   label { display: block; font-size: 13px; font-weight: 700; margin: 0 0 6px; }
-  label .req { color: var(--warn); }
-  .field { margin-bottom: 12px; }
+  label .req { color: var(--brand); }
+  .field { margin-bottom: 14px; }
   input, select, textarea {
     width: 100%; font: inherit; font-size: 15px; color: var(--ink);
-    border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: #fff;
+    border: 1px solid var(--field); border-radius: 0; padding: 0 12px; height: 46px; background: #fff;
   }
-  textarea { min-height: 130px; resize: vertical; }
-  input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+  select { appearance: none; -webkit-appearance: none; padding-right: 36px; cursor: pointer;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23151a18' stroke-width='1.6'/%3E%3C/svg%3E") right 14px center no-repeat; }
+  textarea { height: auto; min-height: 140px; padding: 11px 12px; resize: vertical; display: block; }
+  input::placeholder, textarea::placeholder { color: #9a9f9b; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--brand); outline-offset: -2px; border-color: var(--brand); }
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
-  .counter { font-size: 12px; color: var(--muted); text-align: right; margin-top: 4px; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+  .actions .btn { width: 100%; }
+  .counter { font-size: 12px; color: var(--muted); text-align: right; margin-top: 4px; font-variant-numeric: tabular-nums; }
 
-  .result-empty { color: var(--muted); font-size: 14px; border: 1px dashed var(--line); border-radius: 12px; padding: 26px; text-align: center; }
-  .result-empty b { display: block; color: var(--ink); margin-bottom: 6px; }
-  .badge-mode { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 3px 10px; margin-bottom: 12px; background: var(--mid-soft); color: var(--mid); }
-  .badge-mode.live { background: var(--accent-soft); color: var(--accent); }
-  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-  .chip { font-size: 13px; font-weight: 700; border-radius: 999px; padding: 4px 12px; background: var(--accent-soft); color: var(--accent); }
-  .chip.u-높음 { background: var(--warn-soft); color: var(--warn); }
-  .chip.u-보통 { background: var(--mid-soft); color: var(--mid); }
-  .chip.u-낮음 { background: #eef1f4; color: var(--muted); }
-  .block { margin-bottom: 14px; }
-  .block h4 { margin: 0 0 6px; font-size: 13px; color: var(--muted); letter-spacing: .02em; }
-  .block p { margin: 0; white-space: pre-line; }
-  .block ul { margin: 0; padding-left: 18px; }
-  .draft { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 14px; white-space: pre-line; font-size: 14px; }
-  .flow-note { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px; margin-top: 4px; }
-  .error { color: var(--warn); background: var(--warn-soft); border-radius: 10px; padding: 12px; font-size: 14px; }
-  .spinner { width: 16px; height: 16px; border: 2px solid rgba(255,255,255,.5); border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; }
+  .result-empty { color: var(--muted); font-size: 14px; border: 1px dashed var(--field); padding: 48px 24px; text-align: center; background: var(--paper); }
+  .result-empty b { display: block; color: var(--ink); font-size: 16px; margin-bottom: 6px; }
+  .badge-mode { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 8px; margin-bottom: 14px; border: 1px solid var(--muted); color: var(--muted); font-variant-numeric: tabular-nums; }
+  .badge-mode.live { border-color: var(--brand); color: var(--brand); }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .chip { font-size: 14px; font-weight: 700; padding: 5px 12px; border: 1.5px solid var(--ink); color: var(--ink); background: var(--paper); letter-spacing: -.01em; }
+  .chip.u-높음 { background: var(--urgent); border-color: var(--urgent); color: #fff; }
+  .chip.u-보통 { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .chip.u-낮음 { border-color: var(--field); color: var(--muted); }
+  .block { border-top: 1px solid var(--field); padding-top: 12px; margin-bottom: 16px; }
+  .block h4 { margin: 0 0 6px; font-size: 13px; font-weight: 700; color: var(--muted); letter-spacing: 0; }
+  .block p { margin: 0; white-space: pre-line; font-size: 15px; }
+  .block ul { margin: 0; padding: 0; list-style: none; font-size: 15px; }
+  .block li { position: relative; padding-left: 16px; }
+  .block li::before { content: ""; position: absolute; left: 0; top: .78em; width: 7px; height: 1.5px; background: var(--ink); }
+  .draft { background: var(--paper); border: 1px solid var(--hair); border-left: 3px solid var(--brand); padding: 14px 16px; white-space: pre-line; font-size: 15px; line-height: 1.62; }
+  .flow-note { font-size: 13px; color: var(--muted); border-top: 1px solid var(--field); padding-top: 12px; margin: 4px 0 0; }
+  .error { color: var(--urgent); background: var(--paper); border-left: 3px solid var(--urgent); padding: 12px 14px; font-size: 14px; font-weight: 600; }
+  .spinner { width: 16px; height: 16px; border: 2px solid rgba(255,255,255,.45); border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
 
-  footer { border-top: 1px solid var(--line); padding: 20px 0 36px; font-size: 13px; color: var(--muted); }
-  footer p { margin: 0 0 4px; }
+  /* ---------- 바닥글: 도면 표제란 ---------- */
+  footer { padding: 0 0 48px; font-size: 13px; color: var(--muted); }
+  footer .tb { display: grid; grid-template-columns: 1.2fr 2fr; border: 1px solid var(--ink); }
+  footer .tb > div { padding: 14px 18px; }
+  footer .tb > div + div { border-left: 1px solid var(--ink); }
+  footer .tb b { color: var(--ink); font-weight: 800; letter-spacing: -.02em; }
+  footer p { margin: 0; }
+  footer p + p { margin-top: 4px; }
 
-  @media (max-width: 900px) {
-    .hero .wrap, .grid2 { grid-template-columns: 1fr; }
-    .steps { grid-template-columns: 1fr 1fr; }
+  @media (max-width: 960px) {
+    .hero { padding: 48px 0 56px; }
+    .hero .wrap, .grid2 { grid-template-columns: 1fr; gap: 40px; }
+    .steps { grid-template-columns: 1fr; border-top: 0; border-bottom: 0; border-left: 1px solid var(--ink); margin-left: 4px; }
+    .steps li, .steps li + li { padding: 4px 0 22px 24px; border-left: 0; }
+    .steps li::after, .steps li + li::after { top: 8px; left: -5px; }
+    .steps li:nth-child(4)::after { top: 6px; left: -7px; }
+    .steps li::before { margin-bottom: 4px; }
+    nav.top-nav a { display: none; }
   }
-  @media (max-width: 520px) {
-    form .row, .steps { grid-template-columns: 1fr; }
-    .tag { display: none; }
+  @media (max-width: 560px) {
+    .wrap { padding: 0 20px; }
+    .logo small { display: none; }
+    form .row { grid-template-columns: 1fr; gap: 0; }
+    .pane.result { padding: 20px 20px 22px; margin: 0 -20px; }
+    .sec-hd .no { font-size: 60px; }
+    footer .tb { grid-template-columns: 1fr; }
+    footer .tb > div + div { border-left: 0; border-top: 1px solid var(--ink); }
   }
 </style>
 </head>
@@ -140,8 +200,12 @@
 
 <header class="top">
   <div class="wrap">
-    <div class="logo">샘플<span>인테리어</span></div>
-    <div class="tag">업무 자동화 데모</div>
+    <div class="logo">샘플인테리어<small>SAMPLE INTERIOR</small></div>
+    <nav class="top-nav" aria-label="바로 가기">
+      <a href="#how">작동 방식</a>
+      <a href="#contact">견적 문의</a>
+      <span class="tag">업무 자동화 데모</span>
+    </nav>
   </div>
 </header>
 
@@ -149,21 +213,35 @@
   <section class="hero">
     <div class="wrap">
       <div>
-        <h1>견적 문의, 놓치지 않고<br>빠르게 답하는 인테리어</h1>
-        <p class="lead">주거·상업 공간 시공 상담을 남겨 주세요. 담당자가 내용을 확인하고 연락드립니다.</p>
-        <a class="btn" href="#contact">무료 견적 문의하기</a>
+        <p class="kicker">주거·상업 공간 시공</p>
+        <h1>견적 문의,<br>놓치지 않고<br>빠르게 답합니다</h1>
+        <p class="lead">공간과 원하는 공사 범위를 남겨 주세요. 담당자가 내용을 확인하고 연락드립니다.</p>
+        <div class="hero-foot">
+          <a class="btn" href="#contact">무료 견적 문의하기</a>
+          <ul class="scope" aria-label="시공 분야">
+            <li>아파트 리모델링</li><li>상가 인테리어</li><li>누수·하자 AS</li>
+          </ul>
+        </div>
       </div>
       <aside class="about-demo" aria-label="이 데모에 대하여">
-        <h2>이 페이지는 업무 자동화 데모입니다</h2>
-        <p>문의를 남기면 AI가 <b>유형·긴급도·요약·빠진 정보·답변 초안</b>을 정리해 구글 시트에 저장하고, 담당자에게 이메일·문자·슬랙으로 알립니다. 답장은 담당자가 '승인'을 눌러야 나갑니다.</p>
-        <div class="metric">문의 1건 처리: 복사·붙여넣기 0번, 승인 클릭 1번</div>
+        <div class="ad-hd"><span>ABOUT</span><span>DEMO</span></div>
+        <div class="ad-bd">
+          <h2>이 페이지는 업무 자동화 데모입니다</h2>
+          <p>문의를 남기면 AI가 <b>유형·긴급도·요약·빠진 정보·답변 초안</b>을 정리해 구글 시트에 저장하고, 담당자에게 이메일·문자·슬랙으로 알립니다. 답장은 담당자가 '승인'을 눌러야 나갑니다.</p>
+        </div>
+        <div class="metric">
+          <div class="dim"><i></i></div>
+          <small>문의 1건 처리</small>
+          <strong>복사·붙여넣기 0번, <em>승인 클릭 1번</em></strong>
+        </div>
       </aside>
     </div>
   </section>
 
-  <section class="how" aria-labelledby="how-title">
+  <section class="how" id="how" aria-labelledby="how-title">
     <div class="wrap">
-      <h2 id="how-title">작동 방식</h2>
+      <div class="sec-hd"><span class="no">01</span><span class="cap"><b>HOW IT WORKS</b><span>작동 방식</span></span></div>
+      <h2 class="sec-title" id="how-title">문의가 들어오면 이렇게 처리됩니다</h2>
       <ol class="steps">
         <li><b>문의 접수</b><span>이 페이지의 폼으로 들어옵니다</span></li>
         <li><b>AI 정리</b><span>유형·긴급도·3줄 요약·빠진 정보</span></li>
@@ -176,17 +254,20 @@
 
   <section class="contact" id="contact" aria-labelledby="contact-title">
     <div class="wrap">
-      <h2 id="contact-title">견적 문의</h2>
+      <div class="sec-hd"><span class="no">02</span><span class="cap"><b>CONTACT</b><span>견적 문의</span></span></div>
+      <h2 class="sec-title" id="contact-title">견적·AS 문의를 남겨 주세요</h2>
+      <div class="rule"></div>
       <div class="grid2">
-        <div class="card">
-          <h3>문의 남기기</h3>
+        <div class="pane">
+          <div class="pane-hd"><h3>문의 남기기</h3><span>INQUIRY</span></div>
           <p class="hint">예시 버튼을 누르면 가짜 고객 정보로 채워집니다.</p>
           <p class="warn-note">데모입니다. 실제 이름·연락처·주소는 입력하지 마세요.</p>
           <form id="inquiry-form" novalidate>
-            <div class="actions" style="margin-bottom:14px">
-              <button type="button" class="btn secondary" data-example="0">예시: 리모델링 견적</button>
-              <button type="button" class="btn secondary" data-example="1">예시: 누수 AS (긴급)</button>
-              <button type="button" class="btn secondary" data-example="2">예시: 정보가 부족한 문의</button>
+            <div class="examples">
+              <span>예시로 채우기</span>
+              <button type="button" class="btn secondary" data-example="0">리모델링 견적</button>
+              <button type="button" class="btn secondary" data-example="1">누수 AS (긴급)</button>
+              <button type="button" class="btn secondary" data-example="2">정보가 부족한 문의</button>
             </div>
             <div class="row">
               <div class="field">
@@ -250,12 +331,12 @@
           </form>
         </div>
 
-        <div class="card" id="result" aria-live="polite">
-          <h3>AI 정리 결과</h3>
+        <div class="pane result" id="result" aria-live="polite">
+          <div class="pane-hd"><h3>AI 정리 결과</h3><span>AI SUMMARY</span></div>
           <p class="hint">담당자가 시트와 알림(이메일·문자·슬랙)에서 보게 되는 내용입니다.</p>
           <div class="result-empty" id="result-body">
             <b>아직 접수된 문의가 없습니다</b>
-            왼쪽에서 예시를 고르거나 직접 작성해 보내 보세요.
+            예시를 고르거나 직접 작성해 보내 보세요.
           </div>
         </div>
       </div>
@@ -265,8 +346,13 @@
 
 <footer>
   <div class="wrap">
-    <p>이 페이지는 업무 자동화 포트폴리오용 데모이며, 샘플인테리어는 실제로 존재하지 않는 가상 업체입니다.</p>
-    <p id="maker-line" hidden></p>
+    <div class="tb">
+      <div><b>샘플인테리어</b> · 가상 업체</div>
+      <div>
+        <p>이 페이지는 업무 자동화 포트폴리오용 데모이며, 샘플인테리어는 실제로 존재하지 않는 가상 업체입니다.</p>
+        <p id="maker-line" hidden></p>
+      </div>
+    </div>
   </div>
 </footer>
 

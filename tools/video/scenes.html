@@ -9,60 +9,87 @@
   사용하는 화면: tools/video/assets/ (capture-landing.cjs, 시트 승인 전후 캡처), docs/screenshots/ (슬랙·대시보드)
 -->
 <style>
-  :root { --bg: #faf7f2; --ink: #1f2328; --muted: #5f6672; --line: #e7e1d8; --accent: #2f5d50; --accent-soft: #e6efeb; --hl: #f0a020; }
+  /* 랜딩·크몽 이미지와 같은 디자인: 흰 바탕, 검정 선, 포인트 색은 초록 하나 */
+  :root { --bg: #f3f3ef; --ink: #151a18; --muted: #646a66; --hair: #d5d7d2; --brand: #2f5d50; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", sans-serif; color: var(--ink); word-break: keep-all; }
+  body { font-family: "Pretendard Variable", Pretendard, "Noto Sans KR", "Malgun Gothic", sans-serif; color: var(--ink); word-break: keep-all; -webkit-font-smoothing: antialiased; }
   #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); }
   .layer { position: absolute; inset: 0; opacity: 0; }
 
   /* 랜딩 페이지: 캡처를 이어 붙여 한 장의 긴 페이지처럼 씁니다 */
-  #cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1653px; transform-origin: 0 0; }
+  #landing { background: #fff; }
+  #cam { position: absolute; left: 0; top: 0; width: 1920px; height: 2199px; transform-origin: 0 0; background: #fff; }
   #cam img { position: absolute; left: 0; width: 1920px; height: 1080px; }
+  /* 결과를 볼 때 왼쪽 문의 폼은 흐리게 */
+  #dim { position: absolute; left: 0; top: 1119px; width: 909px; height: 1080px; background: rgba(255,255,255,.86); opacity: 0; }
 
   /* 확대가 필요할 때 위쪽 내용이 단계 표시와 겹쳐 보이지 않게 */
-  #topfade { position: absolute; left: 0; top: 0; width: 1920px; height: 170px; background: linear-gradient(var(--bg) 35%, rgba(250,247,242,0)); opacity: 0; }
+  #topfade { position: absolute; left: 0; top: 0; width: 1920px; height: 150px; background: linear-gradient(#fff 45%, rgba(255,255,255,0)); opacity: 0; }
 
-  /* 슬랙·시트·대시보드 카드. .zoom 은 장면 안에서 특정 부분을 확대할 때 씁니다 */
+  /* 슬랙·시트·대시보드. .zoom 은 장면 안에서 특정 부분을 확대할 때 씁니다 */
   .zoom { position: absolute; inset: 0; transform-origin: 0 0; }
-  .card { position: absolute; left: 50%; transform-origin: 50% 50%; border-radius: 24px; box-shadow: 0 24px 64px rgba(31,35,40,.16); }
+  .card { position: absolute; left: 50%; transform-origin: 50% 50%; }
   .card .wrap { position: relative; }
-  .card img { display: block; width: 100%; height: auto; }
-  #slack-card { width: 1760px; top: 330px; padding: 30px; background: #1a1d21; }
-  #sheet-card { width: 1836px; top: 300px; padding: 18px; background: #fff; border: 1px solid var(--line); }
-  #sheet-card .wrap { overflow: hidden; border-radius: 6px; }
-  #sheet-card img { width: 1806px; max-width: none; margin-left: -6px; }
+  .card .wrap > img { display: block; width: 100%; height: auto; }
+  #slack-card { width: 1640px; top: 318px; padding: 44px 52px 46px; background: #1a1d21; }
+  #sheet-card { width: 1836px; top: 300px; padding: 18px; background: #fff; border: 1.5px solid var(--ink); }
+  #sheet-card .wrap { overflow: hidden; }
+  #sheet-card .wrap > img { width: 1806px; max-width: none; margin-left: -6px; }
   #sheet-after { position: absolute; left: 0; top: 0; opacity: 0; }
-  #dash-card { width: 1596px; top: 140px; padding: 18px; background: #fff; border: 1px solid var(--line); }
-  .scene-tag { position: absolute; left: 0; top: -58px; font-size: 26px; font-weight: 800; color: var(--accent); }
-  #slack-card .scene-tag { top: -62px; }
+  #dash-card { width: 1596px; top: 140px; padding: 18px; background: #fff; border: 1.5px solid var(--ink); }
+  .scene-tag { position: absolute; left: 0; top: -56px; display: flex; align-items: baseline; gap: 16px; font-size: 27px; font-weight: 800; letter-spacing: -.5px; color: var(--ink); white-space: nowrap; }
+  .scene-tag b { font-size: 15px; font-weight: 700; letter-spacing: .22em; color: var(--brand); }
 
-  /* 강조 상자 */
-  .hl { position: absolute; left: 0; top: 0; border: 4px solid var(--hl); border-radius: 12px; box-shadow: 0 0 0 8px rgba(240,160,32,.22); opacity: 0; pointer-events: none; }
-  .hl b { position: absolute; left: -4px; bottom: calc(100% + 12px); white-space: nowrap; font-size: 24px; font-weight: 800; color: #fff; background: var(--ink); border-radius: 10px; padding: 8px 14px; }
-  .hl.below b { bottom: auto; top: calc(100% + 12px); }
+  /* 슬랙 알림: 실제로 온 메시지 문구를 글자로 다시 조판 (캡처를 키우면 흐려져서) */
+  .sm { display: grid; grid-template-columns: 72px 1fr; column-gap: 26px; color: #d1d2d3; font-size: 31px; line-height: 48px; letter-spacing: -.4px; }
+  .sm .av { position: relative; overflow: hidden; grid-row: 1 / span 5; width: 72px; height: 72px; border-radius: 12px; margin-top: 4px; }
+  .sm .av img { position: absolute; display: block; max-width: none; width: 1737px; left: -19px; top: -4px; }
+  .sm > p, .sm > blockquote { grid-column: 2; }
+  .sm .who { display: flex; align-items: baseline; gap: 14px; }
+  .sm .who b { color: #f8f8f8; font-weight: 800; letter-spacing: -.3px; }
+  .sm .who .app { font-size: 18px; line-height: 30px; font-weight: 700; color: #abadb0; background: #2c2f33; padding: 0 8px; border-radius: 4px; position: relative; top: -3px; }
+  .sm .who time { font-size: 23px; color: #a3a3a6; letter-spacing: 0; }
+  .sm .emo { font-family: 'Segoe UI Emoji', sans-serif; font-size: 29px; margin-right: 6px; }
+  .sm .men { color: #e8b21c; background: #3a3220; border-radius: 6px; padding: 2px 6px; font-weight: 600; }
+  .sm strong { color: #f8f8f8; font-weight: 800; }
+  .sm .nw { white-space: nowrap; }
+  .sm blockquote { border-left: 6px solid #b8babd; border-radius: 3px; padding-left: 26px; margin: 10px 0 14px; }
+  .sm a { color: #1d9bd1; }
+
+  /* 강조 상자: 초록 테두리, 이름표는 상자에 붙여서 */
+  .hl { position: absolute; left: 0; top: 0; border: 4px solid var(--brand); opacity: 0; pointer-events: none; }
+  .hl b { position: absolute; left: -4px; bottom: 100%; white-space: nowrap; font-size: 24px; font-weight: 800; color: #fff; background: var(--brand); padding: 8px 16px; letter-spacing: -.3px; }
+  .hl.below b { bottom: auto; top: 100%; }
   .hl b:empty { display: none; }
 
   /* 커서 */
   #cursor { position: absolute; left: 0; top: 0; width: 44px; height: 58px; opacity: 0; transform-origin: 3px 3px; filter: drop-shadow(0 3px 6px rgba(0,0,0,.35)); }
-  .ripple { position: absolute; left: 0; top: 0; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; border: 4px solid var(--hl); opacity: 0; }
+  .ripple { position: absolute; left: 0; top: 0; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; border: 4px solid var(--brand); opacity: 0; }
 
-  /* 단계 표시 */
-  #steps { position: absolute; top: 34px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; padding: 8px; background: rgba(255,255,255,.96); border: 1px solid var(--line); border-radius: 999px; box-shadow: 0 8px 24px rgba(31,35,40,.10); opacity: 0; }
-  #steps span { font-size: 22px; font-weight: 700; color: var(--muted); padding: 8px 18px; border-radius: 999px; white-space: nowrap; }
-  #steps span.on { background: var(--accent); color: #fff; }
+  /* 단계 표시: 공정표 머리줄처럼 */
+  #steps { position: absolute; top: 34px; left: 50%; transform: translateX(-50%); display: flex; background: #fff; border: 1.5px solid var(--ink); opacity: 0; }
+  #steps span { font-size: 22px; font-weight: 700; color: var(--muted); padding: 10px 24px; white-space: nowrap; letter-spacing: -.3px; }
+  #steps span + span { border-left: 1px solid var(--ink); }
+  #steps span i { font-style: normal; font-size: 15px; font-weight: 700; letter-spacing: .08em; margin-right: 10px; }
+  #steps span.on { background: var(--brand); color: #fff; }
 
   /* 자막 */
-  #cap { position: absolute; left: 50%; bottom: 70px; transform: translateX(-50%); max-width: 1600px; text-align: center; font-size: 42px; font-weight: 800; letter-spacing: -0.5px; color: #fff; background: rgba(31,35,40,.88); border-radius: 22px; padding: 18px 40px; opacity: 0; white-space: nowrap; }
-  #note { position: absolute; right: 36px; bottom: 22px; font-size: 18px; color: var(--muted); opacity: .9; }
+  #cap { position: absolute; left: 50%; bottom: 64px; transform: translateX(-50%); max-width: 1600px; text-align: center; font-size: 42px; font-weight: 800; letter-spacing: -1px; color: #fff; background: var(--ink); padding: 18px 40px; opacity: 0; white-space: nowrap; }
+  #note { position: absolute; right: 36px; bottom: 20px; font-size: 18px; color: var(--muted); opacity: .9; }
 
-  /* 마지막 화면 */
-  #end { background: var(--accent); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-  #end .l1 { font-size: 38px; font-weight: 700; opacity: .85; }
-  #end .l2 { font-size: 92px; font-weight: 900; line-height: 1.22; letter-spacing: -2px; margin: 22px 0 40px; }
-  #end .l3 { font-size: 40px; font-weight: 700; }
-  #end .l4 { margin-top: 44px; font-size: 32px; font-weight: 800; color: var(--accent); background: #fff; border-radius: 999px; padding: 16px 40px; }
-  #end .l5 { position: absolute; bottom: 28px; font-size: 20px; opacity: .7; }
+  /* 마지막 화면: 크몽 썸네일과 같은 검정 바탕 + 모눈 */
+  #end { background-color: var(--ink); background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px); background-size: 48px 48px; background-position: 0 0; color: #fff; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding-left: 240px; }
+  #end .l1 { font-size: 34px; font-weight: 700; color: #c9ccc8; }
+  #end .l2 { font-size: 112px; font-weight: 900; line-height: 1.12; letter-spacing: -5px; margin: 18px 0 0; }
+  #end .l2 span { background: var(--brand); padding: 0 14px; margin-left: -6px; }
+  #end .dim { position: relative; width: 760px; height: 18px; margin: 46px 0 40px; }
+  #end .dim i { position: absolute; left: 0; right: 0; top: 8px; height: 2px; background: rgba(255,255,255,.75); }
+  #end .dim i::before, #end .dim i::after { content: ""; position: absolute; top: -8px; width: 2px; height: 18px; background: rgba(255,255,255,.75); }
+  #end .dim i::before { left: 0; } #end .dim i::after { right: 0; }
+  #end .l3 { font-size: 40px; font-weight: 700; letter-spacing: -1px; }
+  #end .l4 { margin-top: 34px; font-size: 30px; font-weight: 800; border: 2px solid #fff; padding: 14px 30px; letter-spacing: -.5px; }
+  #end .l5 { position: absolute; left: 240px; bottom: 34px; font-size: 20px; color: #8d928f; }
   #end > div { opacity: 0; }
 </style>
 </head>
@@ -71,10 +98,11 @@
   <div class="layer" id="landing">
     <div id="cam">
       <img id="s1" src="assets/s1-hero.png" style="top:0" alt="">
-      <img id="s2" src="assets/s2-form.png" style="top:573px" alt="">
-      <img id="s3" src="assets/s3-filled.png" style="top:573px;opacity:0" alt="">
-      <img id="s4" src="assets/s4-loading.png" style="top:573px;opacity:0" alt="">
-      <img id="s5" src="assets/s5-result.png" style="top:573px;opacity:0" alt="">
+      <img id="s2" src="assets/s2-form.png" style="top:1119px" alt="">
+      <img id="s3" src="assets/s3-filled.png" style="top:1119px;opacity:0" alt="">
+      <img id="s4" src="assets/s4-loading.png" style="top:1119px;opacity:0" alt="">
+      <img id="s5" src="assets/s5-result.png" style="top:1119px;opacity:0" alt="">
+      <div id="dim"></div>
     </div>
   </div>
 
@@ -82,14 +110,21 @@
 
   <div class="layer" id="slack"><div class="zoom" id="slack-zoom">
     <div class="card" id="slack-card">
-      <div class="scene-tag">슬랙 알림 채널</div>
-      <div class="wrap"><img id="slack-img" src="../../docs/screenshots/slack.png" alt=""></div>
+      <div class="scene-tag"><b>SLACK</b>슬랙 알림 채널</div>
+      <div class="sm">
+        <div class="av"><img src="../../docs/screenshots/slack.png" alt=""></div>
+        <p class="who"><b>Inquiry Alerts</b><span class="app">앱</span><time>오후 3:02</time></p>
+        <p><span id="sl-title"><span class="emo">🚨</span><span class="men" id="sl-men">@담당자</span> <strong>새 문의</strong> [AS·하자 · 긴급도 높음]</span> <span class="nw">이준호님 (Q261208-150155-BD2D)</span></p>
+        <blockquote>서울 송파구 이준호 고객, 작년 가을 시공한 욕실 천장 누수 발생.<br>아래층 세대에서 연락이 와 급한 상황.<br>오늘 또는 내일 방문 점검을 요청함.</blockquote>
+        <p>빠진 정보: 정확한 주소 및 연락 가능 시간, 누수 부위 현장 사진, 시공 계약 정보(계약자명·시공 일자), 아래층 피해 상황</p>
+        <p>→ 시트에서 답변 초안을 확인하고 승인해 주세요: <a>https://docs.google.com/spreadsheets/d/&nbsp;•••••••&nbsp;/edit</a></p>
+      </div>
     </div>
   </div></div>
 
   <div class="layer" id="sheet"><div class="zoom" id="sheet-zoom">
     <div class="card" id="sheet-card">
-      <div class="scene-tag">구글 시트 · 문의 탭</div>
+      <div class="scene-tag"><b>SHEET</b>구글 시트 · 문의 탭</div>
       <div class="wrap">
         <img id="sheet-before" src="assets/sheet-before.png" alt="">
         <img id="sheet-after" src="assets/sheet-after.png" alt="">
@@ -99,14 +134,15 @@
 
   <div class="layer" id="dash"><div class="zoom" id="dash-zoom">
     <div class="card" id="dash-card">
-      <div class="scene-tag">구글 시트 · 대시보드 탭</div>
+      <div class="scene-tag"><b>DASHBOARD</b>구글 시트 · 대시보드 탭</div>
       <div class="wrap"><img id="dash-img" src="../../docs/screenshots/dashboard.png" alt=""></div>
     </div>
   </div></div>
 
   <div class="layer" id="end">
     <div class="l1">문의 1건 처리</div>
-    <div class="l2">복사·붙여넣기 0번<br>승인 클릭 1번</div>
+    <div class="l2">복사·붙여넣기 0번,<br><span>승인 클릭 1번</span></div>
+    <div class="dim"><i></i></div>
     <div class="l3">우리 업체 문의 양식으로 15분 무료 진단</div>
     <div class="l4">크몽 메시지로 편하게 문의하세요</div>
     <div class="l5">데모 화면 · 샘플인테리어는 가상의 업체입니다</div>
@@ -116,8 +152,8 @@
   <div class="hl" id="hlB"><b></b></div>
   <div class="ripple" id="rp1"></div>
   <div class="ripple" id="rp2"></div>
-  <svg id="cursor" viewBox="0 0 22 29"><path d="M1.5 1.5 L1.5 23 L7 18 L10.6 26.5 L14.2 25 L10.7 16.7 L18 16.7 Z" fill="#1f2328" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg>
-  <div id="steps"><span>① 문의 접수</span><span>② AI 정리</span><span>③ 슬랙 알림</span><span>④ 확인·승인</span><span>⑤ 대시보드</span></div>
+  <svg id="cursor" viewBox="0 0 22 29"><path d="M1.5 1.5 L1.5 23 L7 18 L10.6 26.5 L14.2 25 L10.7 16.7 L18 16.7 Z" fill="#151a18" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg>
+  <div id="steps"><span><i>01</i>문의 접수</span><span><i>02</i>AI 정리</span><span><i>03</i>슬랙 알림</span><span><i>04</i>확인·승인</span><span><i>05</i>대시보드</span></div>
   <div id="cap"></div>
   <div id="note">데모 화면 · 가상의 업체와 예시 문의입니다</div>
 </div>
@@ -146,25 +182,25 @@
   // ---------- 랜딩 페이지 카메라 ----------
   // 페이지 좌표 (cx, cy)가 화면 가운데에 오도록, 배율 s
   const CAM = [
-    [0, 960, 540, 1], [5, 960, 420, 1.1],          // 첫 화면, 제목 쪽으로 천천히
-    [6.4, 930, 993, 1.45], [7.7, 930, 993, 1.45],  // 문의 폼 위쪽 (예시 버튼)
-    [8.7, 930, 1293, 1.45], [11.2, 930, 1293, 1.45], // 채워진 폼과 '문의 보내기'
-    [12.6, 1225, 895, 2.25], [21.4, 1225, 895, 2.32], // 결과: 유형·긴급도·요약·빠진 정보
-    [22.9, 1225, 1201, 2.15], [30, 1225, 1201, 2.22], // 결과: 답변 초안
+    [0, 960, 540, 1], [5, 920, 450, 1.16],            // 첫 화면, 제목 쪽으로 천천히
+    [6.4, 960, 1650, 1.3], [7.7, 960, 1650, 1.3],     // 문의 폼 위쪽 (예시 버튼)
+    [8.7, 960, 1889, 1.3], [11.2, 960, 1889, 1.3],    // 채워진 폼과 '문의 보내기' (자막에 안 가리게)
+    [12.6, 1237, 1639, 2.1], [21.4, 1237, 1639, 2.15], // 결과: 유형·긴급도·요약·빠진 정보
+    [22.9, 1237, 1935, 2.1], [30, 1237, 1935, 2.15],   // 결과: 답변 초안
   ];
   // 카드 장면 확대: [시각, 화면 가운데(960,500)로 올 점 x, y, 배율]. 배율 1일 때는 점이 (960,500)이어야 움직임이 없습니다.
   const ZOOMS = {
-    'slack-zoom': [[29.9, 960, 500, 1], [33.2, 960, 500, 1], [34.2, 716, 425, 1.4], [37.1, 716, 425, 1.42]],
-    'sheet-zoom': [[36.9, 960, 500, 1], [40.4, 960, 500, 1], [41.6, 1178, 509, 1.75], [48.1, 1178, 509, 1.78]],
-    'dash-zoom': [[47.9, 960, 500, 1], [48.7, 960, 500, 1], [49.7, 400, 367, 1.9], [51.4, 400, 367, 1.92], [52.4, 1253, 519, 1.15], [55.3, 1253, 519, 1.17]],
+    'slack-zoom': null, // 슬랙 글자 위치를 재서 ready에서 채웁니다
+    'sheet-zoom': [[36.9, 960, 500, 1], [40.4, 960, 500, 1], [41.6, 1178, 509, 1.5], [48.1, 1178, 509, 1.53]],
+    'dash-zoom': [[47.9, 960, 500, 1], [48.7, 960, 500, 1], [49.7, 401, 367, 1.6], [51.4, 401, 367, 1.62], [52.4, 1253, 519, 1.15], [55.3, 1253, 519, 1.17]],
   };
-  const SCROLL = 573; // 문의 섹션 캡처의 스크롤 위치
+  const SCROLL = 1119; // 문의 섹션 캡처의 스크롤 위치 (landing-meta.json scrollContact)
   // 결과 카드 안 블록 (랜딩 캡처 기준, 화면 좌표 → 페이지 좌표는 y + SCROLL)
   const BLOCK = {
-    chips: { x: 993, y: 195.7, w: 464, h: 28.8 },
-    summary: { x: 993, y: 238.5, w: 464, h: 103.6 },
-    missing: { x: 993, y: 356.1, w: 464, h: 129.2 },
-    draft: { x: 993, y: 499.3, w: 464, h: 258.3 },
+    chips: { x: 959.5, y: 334.6, w: 554.5, h: 34.4 },
+    summary: { x: 959.5, y: 385.0, w: 554.5, h: 111.8 },
+    missing: { x: 959.5, y: 512.8, w: 554.5, h: 135.8 },
+    draft: { x: 959.5, y: 664.6, w: 554.5, h: 264.2 },
   };
   let camNow = [960, 540, 1];
   const camRect = r => { const [cx, cy, s] = camNow; return { x: 960 + (r.x - cx) * s, y: 540 + (r.y + SCROLL - cy) * s, w: r.w * s, h: r.h * s }; };
@@ -175,6 +211,7 @@
     return { x: b.left + r.x * k, y: b.top + r.y * k, w: r.w * k, h: r.h * k };
   }
   const box = (x0, y0, x1, y1) => ({ x: x0, y: y0, w: x1 - x0, h: y1 - y0 });
+  const rectOf = id => { const b = $(id).getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, h: b.height }; };
 
   // ---------- 장면 시간표 ----------
   const CAPTIONS = [
@@ -193,8 +230,8 @@
     { a: 14.7, b: 17.3, rect: () => camRect(BLOCK.summary), label: '' },
     { a: 17.3, b: 21.3, rect: () => camRect(BLOCK.missing), label: '' },
     { a: 23.2, b: 29.6, rect: () => camRect(BLOCK.draft), label: '' },
-    { a: 30.9, b: 33.2, rect: () => imgRect($('slack-img'), 1568, box(84, 28, 940, 75)), label: '' },
-    { a: 34.2, b: 36.7, rect: () => imgRect($('slack-img'), 1568, box(118, 30, 218, 75)), label: '' },
+    { a: 30.9, b: 33.2, rect: () => rectOf('sl-title'), label: '' },
+    { a: 34.2, b: 36.7, rect: () => rectOf('sl-men'), label: '' },
     { a: 37.8, b: 40.3, rect: () => sheetRect(box(0, 0, 954, 332)), label: 'AI가 채운 칸', pos: 'below' },
     { a: 42.6, b: 47.6, rect: () => sheetRect(box(955, 214, 1363, 332)), label: '승인 → 발송 상태 기록 (데모라 실제 메일은 생략)', pos: 'below' },
     { a: 49.6, b: 51.5, rect: () => imgRect($('dash-img'), 1494, box(0, 67, 423, 228)), label: '전체·이번 주 문의, 답변 대기, 평균 첫 응답', pos: 'below' },
@@ -233,7 +270,8 @@
       $(id).style.transform = `translate(${960 - qx * z}px, ${500 - qy * z}px) scale(${z})`;
       $(id).querySelector('.scene-tag').style.opacity = clamp((1.15 - z) / .1); // 확대하면 장면 이름은 숨김
     });
-    $('topfade').style.opacity = t < 30.3 ? clamp((s - 1.2) / .25) : 0;
+    $('topfade').style.opacity = t < 30.3 ? clamp((s - 1.2) / .1) : 0;
+    $('dim').style.opacity = clamp((t - 11.6) / .8) * (t < 30 ? 1 : 0);
 
     // ---- 마지막 화면 ----
     $('end').style.opacity = clamp((t - 55.0) / .6);
@@ -258,8 +296,8 @@
     // ---- 커서 ----
     let cur = null, curO = 0;
     if (t >= 5.9 && t <= 10.3) {
-      // 페이지 좌표: 예시 버튼 (718, 845), 문의 보내기 (517, 1506)
-      const [x, y] = track(t, [[6.0, 1300, 1333], [7.0, 718, 845], [8.0, 718, 845], [9.1, 517, 1506]]);
+      // 페이지 좌표: 예시 '누수 AS' 버튼 (634, 1514), 문의 보내기 (633, 2135)
+      const [x, y] = track(t, [[6.0, 1150, 1700], [7.0, 634, 1514], [8.0, 634, 1514], [9.1, 633, 2135]]);
       cur = camPoint(x, y); curO = win(t, 5.9, 10.3, .3);
     } else if (t >= 40.3 && t <= 43.8) {
       const target = sheetRect(box(1006, 273, 1006, 273));
@@ -302,6 +340,11 @@
   window.ready = (async () => {
     await document.fonts.ready;
     await Promise.all([...document.images].map(img => img.decode().catch(() => { throw new Error('이미지를 못 읽음: ' + img.src); })));
+    // 슬랙 장면 확대 위치: 멘션 오른쪽, 제목 줄이 화면 가운데로 오게
+    $('slack-card').style.transform = 'translateX(-50%)';
+    const m = $('sl-men').getBoundingClientRect();
+    const fx = m.left + 330, fy = m.top + m.height / 2 + 60;
+    ZOOMS['slack-zoom'] = [[29.9, 960, 500, 1], [33.2, 960, 500, 1], [34.2, fx, fy, 1.4], [37.1, fx, fy, 1.42]];
     render(0);
   })();
 

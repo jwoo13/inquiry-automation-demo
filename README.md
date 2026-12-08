@@ -41,7 +41,7 @@
 |---|---|
 | `apps-script/Code.gs` | 백엔드 전체 (시트 설정, 웹 앱, Claude 호출, 알림, 승인 발송, 시트 메뉴) |
 | `apps-script/appsscript.json` | Apps Script 매니페스트 (시간대, 권한, 웹 앱 설정) |
-| `landing/index.html` | 문의 랜딩 페이지 (파일 하나, 외부 라이브러리 없음) |
+| `landing/index.html` | 문의 랜딩 페이지 (파일 하나, 외부 라이브러리 없음. 글꼴 Pretendard만 CDN에서 불러오고, 못 불러오면 시스템 글꼴로 보임) |
 | `tools/gas.mjs` | 명령어로 시트·스크립트를 만들고 배포하는 도우미 (clasp 사용, 설치 방법 B) |
 | `package.json` | `npm test`, `npm run gas:*` 명령 |
 | `test/run-tests.js` | 구글 서비스를 흉내 내는 가짜 객체로 Code.gs를 검사하는 테스트 (보안·동시성 포함) |
