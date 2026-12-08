@@ -3,7 +3,7 @@
  *
  *   node tools/kmong/render.cjs
  *
- * 필요: Playwright (npm i -D playwright && npx playwright install chromium)
+ * 필요: Playwright (npm i -D playwright). 구글 크롬이 설치돼 있으면 그걸 쓰고, 없으면 npx playwright install chromium
  * 결과: docs/kmong/*.png (2배 해상도. 썸네일 1304×976, 상세 1720px 폭)
  *
  * 03~05번은 docs/screenshots/ 에 실제 캡처가 있을 때만 만들어집니다.
@@ -23,7 +23,8 @@ const fileUrl = p => 'file://' + p.split(path.sep).join('/');
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   fs.mkdirSync(ASSETS, { recursive: true });
-  const browser = await chromium.launch();
+  // 설치된 구글 크롬을 먼저 쓰고, 없으면 Playwright의 크로미엄을 씁니다 (tools/video/render.cjs와 같은 방식).
+  const browser = await chromium.launch({ channel: 'chrome' }).catch(() => chromium.launch());
 
   // 1) 랜딩 페이지에서 결과 카드 캡처 (예시 '누수 AS' 문의)
   const landing = await browser.newPage({ viewport: { width: 1280, height: 1000 }, deviceScaleFactor: 2 });
