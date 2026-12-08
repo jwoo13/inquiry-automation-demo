@@ -24,7 +24,7 @@ const REAL = {
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ channel: 'chrome' }).catch(() => chromium.launch());
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 2 });
   const sent = [];
   // 외부로 나가는 요청 중 웹 앱 호출은 모두 가로챕니다.
