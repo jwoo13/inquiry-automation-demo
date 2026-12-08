@@ -227,7 +227,7 @@
         <div class="ad-hd"><span>ABOUT</span><span>DEMO</span></div>
         <div class="ad-bd">
           <h2>이 페이지는 업무 자동화 데모입니다</h2>
-          <p>문의를 남기면 AI가 <b>유형·긴급도·요약·빠진 정보·답변 초안</b>을 정리해 구글 시트에 저장하고, 담당자에게 슬랙으로 알립니다. 답장은 담당자가 '승인'을 눌러야 나갑니다.</p>
+          <p>문의를 남기면 AI가 <b>유형·긴급도·요약·빠진 정보·답변 초안</b>을 정리해 구글 시트에 저장하고, 담당자에게 이메일·문자·슬랙으로 알립니다. 답장은 담당자가 '승인'을 눌러야 나갑니다.</p>
         </div>
         <div class="metric">
           <div class="dim"><i></i></div>
@@ -245,7 +245,7 @@
       <ol class="steps">
         <li><b>문의 접수</b><span>이 페이지의 폼으로 들어옵니다</span></li>
         <li><b>AI 정리</b><span>유형·긴급도·3줄 요약·빠진 정보</span></li>
-        <li><b>시트 저장·알림</b><span>구글 시트에 한 줄, 슬랙으로 알림</span></li>
+        <li><b>시트 저장·알림</b><span>구글 시트에 한 줄, 이메일·문자·슬랙으로 알림</span></li>
         <li><b>초안 → 승인</b><span>담당자가 확인·수정 후 승인하면 발송</span></li>
         <li><b>대시보드</b><span>주간 문의, 유형별 비율, 첫 응답 시간</span></li>
       </ol>
@@ -333,7 +333,7 @@
 
         <div class="pane result" id="result" aria-live="polite">
           <div class="pane-hd"><h3>AI 정리 결과</h3><span>AI SUMMARY</span></div>
-          <p class="hint">담당자가 시트와 슬랙에서 보게 되는 내용입니다.</p>
+          <p class="hint">담당자가 시트와 알림(이메일·문자·슬랙)에서 보게 되는 내용입니다.</p>
           <div class="result-empty" id="result-body">
             <b>아직 접수된 문의가 없습니다</b>
             예시를 고르거나 직접 작성해 보내 보세요.
@@ -559,7 +559,7 @@
     frag.appendChild(draft);
 
     const note = el('p', { class: 'flow-note' },
-      '실제 운영에서는 이 결과가 구글 시트에 저장되고 슬랙으로 알림이 갑니다. 답장은 담당자가 시트에서 내용을 확인하고 \'승인\'을 체크해야 발송됩니다.');
+      '실제 운영에서는 이 결과가 구글 시트에 저장되고 이메일·문자·슬랙으로 알림이 갑니다. 답장은 담당자가 시트에서 내용을 확인하고 \'승인\'을 체크해야 발송됩니다.');
     frag.appendChild(note);
 
     if (CONFIG.SHEET_VIEW_URL && !result.preview) {
