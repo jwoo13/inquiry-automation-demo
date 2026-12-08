@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>샘플인테리어 · 문의 자동 처리 데모</title>
+<meta name="description" content="문의를 남기면 AI가 유형·긴급도·요약·답변 초안을 정리하고 담당자에게 알리는 업무 자동화 데모입니다. 샘플인테리어는 데모용 가상 업체입니다.">
+<style>
+  :root {
+    --bg: #faf7f2;
+    --surface: #ffffff;
+    --ink: #1f2328;
+    --muted: #5f6672;
+    --line: #e7e1d8;
+    --accent: #2f5d50;
+    --accent-ink: #ffffff;
+    --accent-soft: #e6efeb;
+    --warn: #b42318;
+    --warn-soft: #fdecea;
+    --mid: #8a5a00;
+    --mid-soft: #fdf3dc;
+    --radius: 14px;
+    --shadow: 0 1px 2px rgba(31, 35, 40, .06), 0 8px 24px rgba(31, 35, 40, .06);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.6;
+    word-break: keep-all;
+  }
+  a { color: var(--accent); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+  .demo-bar {
+    background: var(--ink); color: #f4f1ec; font-size: 13px; text-align: center; padding: 8px 16px;
+  }
+  .demo-bar strong { color: #ffd88a; }
+
+  header.top { padding: 18px 0; }
+  header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .logo { font-weight: 800; font-size: 20px; letter-spacing: -0.02em; }
+  .logo span { color: var(--accent); }
+  .tag { font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; background: var(--surface); }
+
+  .hero { padding: 36px 0 28px; }
+  .hero .wrap { display: grid; grid-template-columns: 1.25fr 1fr; gap: 28px; align-items: center; }
+  .hero h1 { font-size: clamp(28px, 4vw, 42px); line-height: 1.25; margin: 0 0 14px; letter-spacing: -0.03em; }
+  .hero p.lead { color: var(--muted); font-size: 17px; margin: 0 0 22px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    border: 0; border-radius: 10px; padding: 12px 18px; font: inherit; font-weight: 700; cursor: pointer;
+    background: var(--accent); color: var(--accent-ink); text-decoration: none;
+  }
+  .btn:hover { filter: brightness(1.08); }
+  .btn.secondary { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+  .btn:disabled { opacity: .6; cursor: progress; }
+  .about-demo {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow);
+  }
+  .about-demo h2 { font-size: 15px; margin: 0 0 8px; color: var(--accent); }
+  .about-demo p { margin: 0 0 10px; font-size: 14px; color: var(--muted); }
+  .metric { font-weight: 800; font-size: 15px; color: var(--ink); background: var(--accent-soft); border-radius: 10px; padding: 10px 12px; }
+
+  section.how { padding: 18px 0 8px; }
+  section.how h2, section.contact h2 { font-size: 22px; margin: 0 0 14px; letter-spacing: -0.02em; }
+  .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; list-style: none; padding: 0; margin: 0; counter-reset: step; }
+  .steps li {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; font-size: 14px; position: relative;
+  }
+  .steps li::before {
+    counter-increment: step; content: counter(step);
+    display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+    background: var(--accent); color: #fff; font-weight: 800; font-size: 13px; margin-bottom: 8px;
+  }
+  .steps b { display: block; margin-bottom: 4px; }
+  .steps span { color: var(--muted); }
+
+  section.contact { padding: 30px 0 40px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); }
+  .card h3 { margin: 0 0 4px; font-size: 18px; }
+  .hint { font-size: 13px; color: var(--muted); margin: 0 0 16px; }
+  .warn-note { font-size: 13px; color: var(--warn); background: var(--warn-soft); border-radius: 8px; padding: 8px 10px; margin: 0 0 14px; }
+
+  form .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  label { display: block; font-size: 13px; font-weight: 700; margin: 0 0 6px; }
+  label .req { color: var(--warn); }
+  .field { margin-bottom: 12px; }
+  input, select, textarea {
+    width: 100%; font: inherit; font-size: 15px; color: var(--ink);
+    border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: #fff;
+  }
+  textarea { min-height: 130px; resize: vertical; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+  .counter { font-size: 12px; color: var(--muted); text-align: right; margin-top: 4px; }
+
+  .result-empty { color: var(--muted); font-size: 14px; border: 1px dashed var(--line); border-radius: 12px; padding: 26px; text-align: center; }
+  .result-empty b { display: block; color: var(--ink); margin-bottom: 6px; }
+  .badge-mode { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 3px 10px; margin-bottom: 12px; background: var(--mid-soft); color: var(--mid); }
+  .badge-mode.live { background: var(--accent-soft); color: var(--accent); }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .chip { font-size: 13px; font-weight: 700; border-radius: 999px; padding: 4px 12px; background: var(--accent-soft); color: var(--accent); }
+  .chip.u-높음 { background: var(--warn-soft); color: var(--warn); }
+  .chip.u-보통 { background: var(--mid-soft); color: var(--mid); }
+  .chip.u-낮음 { background: #eef1f4; color: var(--muted); }
+  .block { margin-bottom: 14px; }
+  .block h4 { margin: 0 0 6px; font-size: 13px; color: var(--muted); letter-spacing: .02em; }
+  .block p { margin: 0; white-space: pre-line; }
+  .block ul { margin: 0; padding-left: 18px; }
+  .draft { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 14px; white-space: pre-line; font-size: 14px; }
+  .flow-note { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px; margin-top: 4px; }
+  .error { color: var(--warn); background: var(--warn-soft); border-radius: 10px; padding: 12px; font-size: 14px; }
+  .spinner { width: 16px; height: 16px; border: 2px solid rgba(255,255,255,.5); border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  footer { border-top: 1px solid var(--line); padding: 20px 0 36px; font-size: 13px; color: var(--muted); }
+  footer p { margin: 0 0 4px; }
+
+  @media (max-width: 900px) {
+    .hero .wrap, .grid2 { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 520px) {
+    form .row, .steps { grid-template-columns: 1fr; }
+    .tag { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="demo-bar" role="note">
+  <strong>데모 페이지</strong> · 샘플인테리어는 실제 업체가 아닌 가상 업체입니다 · 실제 개인정보는 입력하지 마세요
+</div>
+
+<header class="top">
+  <div class="wrap">
+    <div class="logo">샘플<span>인테리어</span></div>
+    <div class="tag">업무 자동화 데모</div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <h1>견적 문의, 놓치지 않고<br>빠르게 답하는 인테리어</h1>
+        <p class="lead">주거·상업 공간 시공 상담을 남겨 주세요. 담당자가 내용을 확인하고 연락드립니다.</p>
+        <a class="btn" href="#contact">무료 견적 문의하기</a>
+      </div>
+      <aside class="about-demo" aria-label="이 데모에 대하여">
+        <h2>이 페이지는 업무 자동화 데모입니다</h2>
+        <p>문의를 남기면 AI가 <b>유형·긴급도·요약·빠진 정보·답변 초안</b>을 정리해 구글 시트에 저장하고, 담당자에게 슬랙으로 알립니다. 답장은 담당자가 '승인'을 눌러야 나갑니다.</p>
+        <div class="metric">문의 1건 처리: 복사·붙여넣기 0번, 승인 클릭 1번</div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="how" aria-labelledby="how-title">
+    <div class="wrap">
+      <h2 id="how-title">작동 방식</h2>
+      <ol class="steps">
+        <li><b>문의 접수</b><span>이 페이지의 폼으로 들어옵니다</span></li>
+        <li><b>AI 정리</b><span>유형·긴급도·3줄 요약·빠진 정보</span></li>
+        <li><b>시트 저장·알림</b><span>구글 시트에 한 줄, 슬랙으로 알림</span></li>
+        <li><b>초안 → 승인</b><span>담당자가 확인·수정 후 승인하면 발송</span></li>
+        <li><b>대시보드</b><span>주간 문의, 유형별 비율, 첫 응답 시간</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="contact" id="contact" aria-labelledby="contact-title">
+    <div class="wrap">
+      <h2 id="contact-title">견적 문의</h2>
+      <div class="grid2">
+        <div class="card">
+          <h3>문의 남기기</h3>
+          <p class="hint">예시 버튼을 누르면 가짜 고객 정보로 채워집니다.</p>
+          <p class="warn-note">데모입니다. 실제 이름·연락처·주소는 입력하지 마세요.</p>
+          <form id="inquiry-form" novalidate>
+            <div class="actions" style="margin-bottom:14px">
+              <button type="button" class="btn secondary" data-example="0">예시: 리모델링 견적</button>
+              <button type="button" class="btn secondary" data-example="1">예시: 누수 AS (긴급)</button>
+              <button type="button" class="btn secondary" data-example="2">예시: 정보가 부족한 문의</button>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label for="name">이름 <span class="req">*</span></label>
+                <input id="name" name="name" maxlength="50" autocomplete="off" required>
+              </div>
+              <div class="field">
+                <label for="email">이메일 <span class="req">*</span></label>
+                <input id="email" name="email" type="email" maxlength="120" autocomplete="off" required placeholder="you@example.com">
+              </div>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label for="phone">연락처</label>
+                <input id="phone" name="phone" maxlength="30" autocomplete="off" placeholder="선택">
+              </div>
+              <div class="field">
+                <label for="region">지역</label>
+                <input id="region" name="region" maxlength="60" autocomplete="off" placeholder="예: 서울 송파구">
+              </div>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label for="size">평수</label>
+                <input id="size" name="size" maxlength="30" autocomplete="off" placeholder="예: 32평">
+              </div>
+              <div class="field">
+                <label for="budget">예산</label>
+                <select id="budget" name="budget">
+                  <option value="">선택 안 함</option>
+                  <option>1천만 원 미만</option>
+                  <option>1천만~3천만 원</option>
+                  <option>3천만~5천만 원</option>
+                  <option>5천만~7천만 원</option>
+                  <option>7천만 원 이상</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="timing">희망 시기</label>
+              <select id="timing" name="timing">
+                <option value="">선택 안 함</option>
+                <option>즉시</option>
+                <option>1개월 내</option>
+                <option>1~3개월 내</option>
+                <option>3개월 이후</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="message">문의 내용 <span class="req">*</span></label>
+              <textarea id="message" name="message" maxlength="2000" required placeholder="공간, 원하는 공사 범위, 일정 등을 자유롭게 적어 주세요."></textarea>
+              <div class="counter"><span id="count">0</span> / 2000</div>
+            </div>
+            <div class="hp" aria-hidden="true">
+              <label for="website">웹사이트</label>
+              <input id="website" name="website" tabindex="-1" autocomplete="off">
+            </div>
+            <div class="actions">
+              <button type="submit" class="btn" id="submit-btn">문의 보내기</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card" id="result" aria-live="polite">
+          <h3>AI 정리 결과</h3>
+          <p class="hint">담당자가 시트와 슬랙에서 보게 되는 내용입니다.</p>
+          <div class="result-empty" id="result-body">
+            <b>아직 접수된 문의가 없습니다</b>
+            왼쪽에서 예시를 고르거나 직접 작성해 보내 보세요.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>이 페이지는 업무 자동화 포트폴리오용 데모이며, 샘플인테리어는 실제로 존재하지 않는 가상 업체입니다.</p>
+    <p id="maker-line" hidden></p>
+  </div>
+</footer>
+
+<script>
+  // ── 설정 ─────────────────────────────────────────────────────────
+  const CONFIG = {
+    ENDPOINT: 'https://script.google.com/macros/s/AKfycbxLlAPGhfczDeHUlQbFn8tqMGSZvlIwAW2YPk3eNLbm3N6dA2um64fC3H5i78ZDdK3uAw/exec',        // Apps Script 웹 앱 URL (…/exec). 비워 두면 미리보기 모드로 동작합니다.
+    SHEET_VIEW_URL: '',  // 보기 전용으로 공유한 구글 시트 링크 (선택)
+    MAKER_NAME: '',      // 제작자 이름 (선택)
+    MAKER_CONTACT: ''    // 연락처 또는 포트폴리오 링크 (선택)
+  };
+
+  const EXAMPLES = [
+    {
+      name: '김민지', email: 'minji@example.com', phone: '010-1234-5678', region: '경기 성남시', size: '32평',
+      budget: '5천만~7천만 원', timing: '1~3개월 내',
+      message: '32평 아파트 전체 리모델링 견적 문의드립니다. 주방과 욕실 2개 포함이고, 3월 말 입주 예정이라 2월 중순까지는 끝났으면 합니다. 확장된 발코니가 있어요.'
+    },
+    {
+      name: '이준호', email: 'junho@example.com', phone: '010-2345-6789', region: '서울 송파구', size: '',
+      budget: '', timing: '즉시',
+      message: '작년 가을에 시공받은 욕실 천장에서 물이 샙니다. 아래층에서 연락이 와서 급합니다. 오늘이나 내일 방문 가능할까요?'
+    },
+    {
+      name: '박서연', email: 'seoyeon@example.com', phone: '', region: '', size: '',
+      budget: '', timing: '',
+      message: '상가 인테리어도 하시나요? 카페 오픈을 준비하고 있어서요.'
+    }
+  ];
+
+  // 미리보기 모드(백엔드 미연결)에서 보여 줄 예시 결과입니다. 실제 결과는 Claude가 만듭니다.
+  const PREVIEW_RESULTS = [
+    {
+      category: '견적', urgency: '보통',
+      summary: '성남 32평 아파트 전체 리모델링(주방·욕실 2개 포함) 견적 요청.\n3월 말 입주 예정으로 2월 중순 완공 희망.\n예산 5천만~7천만 원, 확장 발코니 있음.',
+      missingInfo: ['현장 사진 또는 도면', '방문 실측 가능 일정'],
+      replyDraft: '김민지 고객님, 안녕하세요. 샘플인테리어입니다.\n32평 아파트 전체 리모델링 문의 감사합니다. 주방과 욕실 2개를 포함해 2월 중순 완공을 희망하신다는 점 확인했습니다.\n정확한 견적과 일정 검토를 위해 현장 사진이나 도면이 있으시면 보내 주시고, 방문 실측이 가능한 날짜를 알려 주세요.\n실측 후 공정별 견적과 가능한 일정을 정리해 안내드리겠습니다.\n\n샘플인테리어 김담당 드림'
+    },
+    {
+      category: 'AS·하자', urgency: '높음',
+      summary: '작년 가을 시공한 욕실 천장 누수, 아래층 피해 연락 받음.\n오늘·내일 중 방문 요청.\n시공 이력 확인 필요.',
+      missingInfo: ['시공 주소(동·호수)', '누수 부위 사진'],
+      replyDraft: '이준호 고객님, 불편을 드려 정말 죄송합니다. 샘플인테리어입니다.\n아래층까지 영향이 있는 누수라 최대한 빨리 확인하겠습니다.\n시공 주소(동·호수)와 누수 부위 사진을 보내 주시면 시공 이력을 확인하고 방문 가능한 시간을 바로 안내드리겠습니다.\n급하시면 우선 해당 욕실의 물 사용을 줄여 주세요.\n\n샘플인테리어 김담당 드림'
+    },
+    {
+      category: '기타', urgency: '낮음',
+      summary: '카페 오픈 준비 중, 상가 인테리어 가능 여부 문의.\n지역·면적·일정 정보 없음.',
+      missingInfo: ['매장 지역', '면적(평수)', '희망 오픈 일정', '예산 범위'],
+      replyDraft: '박서연 고객님, 안녕하세요. 샘플인테리어입니다.\n카페 등 상가 인테리어도 진행하고 있습니다.\n상담을 위해 매장 지역과 면적, 희망 오픈 일정, 대략적인 예산 범위를 알려 주시면 비슷한 시공 사례와 함께 안내드리겠습니다.\n\n샘플인테리어 김담당 드림'
+    }
+  ];
+
+  const form = document.getElementById('inquiry-form');
+  const resultBody = document.getElementById('result-body');
+  const submitBtn = document.getElementById('submit-btn');
+  const message = document.getElementById('message');
+  const count = document.getElementById('count');
+  let currentExample = -1;
+
+  if (CONFIG.MAKER_NAME || CONFIG.MAKER_CONTACT) {
+    const line = document.getElementById('maker-line');
+    line.textContent = '제작: ' + [CONFIG.MAKER_NAME, CONFIG.MAKER_CONTACT].filter(Boolean).join(' · ');
+    line.hidden = false;
+  }
+
+  message.addEventListener('input', () => {
+    count.textContent = message.value.length;
+    currentExample = -1;
+  });
+
+  document.querySelectorAll('[data-example]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const i = Number(btn.dataset.example);
+      const ex = EXAMPLES[i];
+      Object.keys(ex).forEach(k => { form.elements[k].value = ex[k]; });
+      count.textContent = message.value.length;
+      currentExample = i;
+      form.elements.name.focus();
+    });
+  });
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const data = Object.fromEntries(new FormData(form).entries());
+    const problem = validate(data);
+    if (problem) { renderError(problem); return; }
+
+    setLoading(true);
+    const started = performance.now();
+    try {
+      const endpoint = window.__DEMO_ENDPOINT__ || CONFIG.ENDPOINT;
+      let result;
+      if (!endpoint) {
+        await new Promise(r => setTimeout(r, 1200));
+        result = { ok: true, id: 'PREVIEW', analysis: previewAnalyze(data), preview: true };
+      } else {
+        // text/plain으로 보내면 브라우저가 사전 요청(CORS preflight)을 하지 않아 Apps Script와 바로 통신됩니다.
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(data)
+        });
+        result = await res.json();
+      }
+      const seconds = ((performance.now() - started) / 1000).toFixed(1);
+      if (!result.ok) { renderError(result.error || '접수하지 못했습니다.'); return; }
+      renderResult(result, seconds);
+      form.reset();
+      count.textContent = '0';
+      currentExample = -1;
+    } catch (err) {
+      renderError('서버와 통신하지 못했습니다. 잠시 후 다시 시도해 주세요.');
+    } finally {
+      setLoading(false);
+    }
+  });
+
+  function validate(d) {
+    if (!d.name.trim() || !d.message.trim()) return '이름과 문의 내용을 입력해 주세요.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email.trim())) return '이메일 형식을 확인해 주세요.';
+    if (d.message.length > 2000) return '문의 내용은 2000자 이내로 입력해 주세요.';
+    return '';
+  }
+
+  // 백엔드가 없을 때 쓰는 아주 단순한 예시 규칙입니다. 실제 분류는 Claude가 합니다.
+  function previewAnalyze(d) {
+    if (currentExample >= 0) return PREVIEW_RESULTS[currentExample];
+    const text = d.message;
+    const urgent = /누수|물이 새|하자|깨졌|고장|급합|오늘|당장/.test(text);
+    const category = urgent ? 'AS·하자' : /견적|비용|얼마|리모델링|시공/.test(text) ? '견적' : /방문|일정|날짜/.test(text) ? '일정·방문' : '기타';
+    const missing = [];
+    if (!d.region) missing.push('지역');
+    if (!d.size) missing.push('평수');
+    if (!d.budget) missing.push('예산 범위');
+    if (!d.timing) missing.push('희망 시기');
+    return {
+      category,
+      urgency: urgent ? '높음' : category === '기타' ? '낮음' : '보통',
+      summary: text.length > 90 ? text.slice(0, 90) + '…' : text,
+      missingInfo: missing,
+      replyDraft: d.name + ' 고객님, 안녕하세요. 샘플인테리어입니다.\n문의 남겨 주셔서 감사합니다.' +
+        (missing.length ? '\n상담을 위해 ' + missing.join(', ') + '을(를) 알려 주시면 빠르게 안내드리겠습니다.' : '\n내용 확인 후 빠르게 연락드리겠습니다.') +
+        '\n\n샘플인테리어 김담당 드림'
+    };
+  }
+
+  function setLoading(on) {
+    submitBtn.disabled = on;
+    submitBtn.innerHTML = on ? '<span class="spinner" aria-hidden="true"></span> AI가 정리하는 중…' : '문의 보내기';
+  }
+
+  function el(tag, attrs = {}, text) {
+    const node = document.createElement(tag);
+    Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function renderError(msg) {
+    resultBody.className = '';
+    resultBody.replaceChildren(el('div', { class: 'error', role: 'alert' }, msg));
+  }
+
+  function renderResult(result, seconds) {
+    resultBody.className = '';
+    const frag = document.createDocumentFragment();
+    const a = result.analysis;
+
+    const badgeText = result.preview
+      ? '미리보기 모드 · 백엔드 미연결 (예시 결과)'
+      : (result.engine === 'rule' ? '규칙 기반 정리 (AI 미사용) · ' : '실제 처리 결과 · ') + seconds + '초 · ' + result.id;
+    frag.appendChild(el('span', { class: 'badge-mode' + (result.preview ? '' : ' live') }, badgeText));
+
+    if (!a) {
+      frag.appendChild(el('p', {}, result.message || '문의가 접수되었습니다.'));
+      resultBody.replaceChildren(frag);
+      return;
+    }
+
+    const chips = el('div', { class: 'chips' });
+    chips.appendChild(el('span', { class: 'chip' }, '유형 · ' + a.category));
+    chips.appendChild(el('span', { class: 'chip u-' + a.urgency }, '긴급도 · ' + a.urgency));
+    frag.appendChild(chips);
+
+    const sum = el('div', { class: 'block' });
+    sum.appendChild(el('h4', {}, '요약'));
+    sum.appendChild(el('p', {}, a.summary));
+    frag.appendChild(sum);
+
+    const miss = el('div', { class: 'block' });
+    miss.appendChild(el('h4', {}, '빠진 정보'));
+    if (a.missingInfo && a.missingInfo.length) {
+      const ul = el('ul');
+      a.missingInfo.forEach(m => ul.appendChild(el('li', {}, m)));
+      miss.appendChild(ul);
+    } else {
+      miss.appendChild(el('p', {}, '없음'));
+    }
+    frag.appendChild(miss);
+
+    const draft = el('div', { class: 'block' });
+    draft.appendChild(el('h4', {}, '답변 초안'));
+    draft.appendChild(el('div', { class: 'draft' }, a.replyDraft));
+    frag.appendChild(draft);
+
+    const note = el('p', { class: 'flow-note' },
+      '실제 운영에서는 이 결과가 구글 시트에 저장되고 슬랙으로 알림이 갑니다. 답장은 담당자가 시트에서 내용을 확인하고 \'승인\'을 체크해야 발송됩니다.');
+    frag.appendChild(note);
+
+    if (CONFIG.SHEET_VIEW_URL && !result.preview) {
+      const p = el('p', { class: 'flow-note' });
+      const link = el('a', { href: CONFIG.SHEET_VIEW_URL, target: '_blank', rel: 'noopener' }, '시트에서 직접 확인하기 →');
+      p.appendChild(link);
+      frag.appendChild(p);
+    }
+    resultBody.replaceChildren(frag);
+  }
+</script>
+</body>
+</html>
