@@ -7,6 +7,7 @@
 - 시연 영상: [60초 (가로)](docs/video/demo-60s.mp4) · [15초 (세로, 릴스·쇼츠용)](docs/video/demo-15s.mp4)
 - 판매 가격·납품 범위·유지보수 범위: [docs/pricing.md](docs/pricing.md)
 - 고객용 설치·운영 가이드: [docs/install-guide.md](docs/install-guide.md)
+- 시장 검증용 인터뷰 기록표: [docs/market-validation.md](docs/market-validation.md) (시트 링크와 질문지)
 
 ```
 문의 폼 ──▶ Apps Script 웹 앱 ──▶ Claude (유형·긴급도·요약·빠진 정보·답변 초안)
