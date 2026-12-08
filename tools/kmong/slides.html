@@ -158,7 +158,15 @@
   .spec td.pick { background: var(--tint); font-weight: 700; }
   .spec .y { font-size: 18px; color: var(--ink); }
   .spec .n { color: #b5b5ae; }
-  .spec tr.sum td { border-bottom: 2px solid var(--ink); font-weight: 800; }
+  .spec tr.sum td, .spec tr.opt td:first-child { font-weight: 800; }
+  .spec tr.sum td { border-top: 2px solid var(--ink); border-bottom: 1px solid #d6d6d0; }
+  .spec tr.sum td + td { font-size: 22px; font-weight: 900; letter-spacing: -.5px; }
+  .spec tr.sum td small { font-size: 15px; font-weight: 700; letter-spacing: 0; margin-left: 2px; }
+  .spec tr.opt td { padding-top: 16px; padding-bottom: 16px; }
+  .spec tr.opt td + td { font-size: 19px; font-weight: 800; letter-spacing: -.4px; }
+  .spec tr.opt td span { font-size: 14px; font-weight: 600; color: var(--muted); margin-left: 6px; }
+  .spec tr.opt td small { display: block; font-size: 14px; color: var(--muted); font-weight: 500; margin-top: 5px; line-height: 1.5; }
+  .spec tr.last td { border-bottom: 2px solid var(--ink); }
 </style>
 </head>
 <body>
@@ -173,7 +181,7 @@
     <span>문의 1건 = 승인 클릭 1번</span>
   </div>
   <div class="shot crop"><img src="../video/assets/s6-result-card.png" style="width:460px;left:0;top:0" alt=""></div>
-  <div class="foot">구글 시트 · 슬랙<br>AI 답장 초안</div>
+  <div class="foot">구글 시트 · 이메일·문자 알림<br>AI 답장 초안</div>
 </section>
 
 <!-- 01 문제 -->
@@ -241,6 +249,7 @@
   <div class="hd"><div class="no">03</div><div class="cap"><b>ALERT</b><span>알림</span></div></div>
   <h2>급한 문의는<br>담당자를 바로 부릅니다</h2>
   <div class="rule"></div>
+  <p class="lead">알림은 이메일이 기본이고, 문자·슬랙도 붙일 수 있습니다. 아래는 슬랙으로 받은 실제 알림입니다.</p>
   <div class="slackwrap">
     <div class="sm">
       <div class="av crop"><img src="../../docs/screenshots/slack.png" alt="" style="width:1061px;left:-12px;top:-2px"></div>
@@ -252,7 +261,7 @@
     </div>
   </div>
   <div class="legend">
-    <div><span class="mark">1</span><p>긴급 건만 담당자 멘션<small>누수·하자처럼 급할 때만 부릅니다</small></p></div>
+    <div><span class="mark">1</span><p>긴급 건만 담당자 멘션<small>이메일은 제목에 [긴급] 표시</small></p></div>
     <div><span class="mark">2</span><p>알림만 봐도 상황 파악<small>유형, 긴급도, 3줄 요약</small></p></div>
     <div><span class="mark">3</span><p>시트로 바로 이동<small>초안 확인하고 승인</small></p></div>
   </div>
@@ -315,38 +324,39 @@
     <div class="r"><div><strong>인수인계 30분</strong><small>승인하는 법, 설정 바꾸는 법</small></div><div class="lane"><div class="dia" style="left:450px"></div></div></div>
     <div class="r"><div><strong>무상 수정 2주</strong><small>실제 문의에 맞게 다듬기</small></div><div class="lane"><div class="bar tail" style="left:488px;width:44px"></div></div></div>
   </div>
-  <p class="gnote">일정은 표준형 기준 예시입니다. 패키지와 자료 준비에 따라 달라집니다.</p>
+  <p class="gnote">일정은 일반 구축 기준 예시입니다. 맞춤 구축은 범위에 따라 달라집니다.</p>
   <div class="tb"><span>문의 자동 처리 · 데모</span><span>가상의 업체 '샘플인테리어'</span><span>06 / 07</span></div>
 </section>
 
-<!-- 07 패키지 (견적서식 비교표) -->
+<!-- 07 가격 (견적서식 비교표). 가격·범위 원본은 docs/pricing.md -->
 <section class="slide detail" data-name="07-packages">
-  <div class="hd"><div class="no">07</div><div class="cap"><b>PLANS</b><span>패키지</span></div></div>
-  <h2>AI 없이 시작하고,<br>필요할 때 켜세요</h2>
+  <div class="hd"><div class="no">07</div><div class="cap"><b>PRICE</b><span>가격</span></div></div>
+  <h2>월 이용료 없이,<br>한 번 설치하면 됩니다</h2>
   <div class="rule"></div>
-  <p class="lead">같은 구조라서 기본형에서 표준형으로 바로 바꿀 수 있습니다.</p>
+  <p class="lead">코드와 데이터는 사장님 구글 계정에 남습니다. 유지보수는 원하실 때만 맡기시면 됩니다.</p>
   <table class="spec">
     <thead><tr>
-      <th style="width:37%"></th>
-      <th><strong>기본형</strong><small>놓치지 않는 것부터</small></th>
-      <th class="pick"><em>추천</em><strong>표준형</strong><small>답장 시간까지 줄이기</small></th>
-      <th><strong>맞춤형</strong><small>기존 창구에 붙이기</small></th>
+      <th style="width:52%"></th>
+      <th class="pick" style="width:24%"><em>추천</em><strong>일반 구축</strong><small>그대로 설치</small></th>
+      <th style="width:24%"><strong>맞춤 구축</strong><small>기존 창구·업무에 맞춰</small></th>
     </tr></thead>
     <tbody>
-      <tr><td>문의 페이지 + 시트 자동 저장</td><td class="y">●</td><td class="pick y">●</td><td class="y">●</td></tr>
-      <tr><td>유형·긴급도 분류</td><td>키워드</td><td class="pick">AI</td><td>AI</td></tr>
-      <tr><td>급한 문의 슬랙 알림</td><td class="y">●</td><td class="pick y">●</td><td class="y">●</td></tr>
-      <tr><td>답장</td><td>정해 둔 틀</td><td class="pick">AI 초안</td><td>AI 초안</td></tr>
-      <tr><td>승인해야 발송</td><td class="y">●</td><td class="pick y">●</td><td class="y">●</td></tr>
-      <tr><td>주간 대시보드</td><td class="y">●</td><td class="pick y">●</td><td class="y">●</td></tr>
-      <tr><td>3줄 요약 · 빠진 정보</td><td class="n">—</td><td class="pick y">●</td><td class="y">●</td></tr>
-      <tr><td>지난 문의로 품질 확인</td><td class="n">—</td><td class="pick">10건</td><td>30건</td></tr>
-      <tr><td>기존 홈페이지 폼 연결</td><td class="n">—</td><td class="pick n">—</td><td>가능한 폼</td></tr>
-      <tr><td>설치 후 관리</td><td>2주 수정</td><td class="pick">2주 수정</td><td>1개월</td></tr>
-      <tr class="sum"><td>AI 사용료</td><td>없음</td><td class="pick">사장님 계정 결제</td><td>사장님 계정 결제</td></tr>
+      <tr><td>문의 페이지 + 구글 시트 자동 저장</td><td class="pick y">●</td><td class="y">●</td></tr>
+      <tr><td>AI 유형·긴급도 · 3줄 요약 · 빠진 정보</td><td class="pick y">●</td><td class="y">●</td></tr>
+      <tr><td>문의마다 답장 초안, 승인해야 발송</td><td class="pick y">●</td><td class="y">●</td></tr>
+      <tr><td>알림: 이메일(기본) · 문자 · 슬랙</td><td class="pick y">●</td><td class="y">●</td></tr>
+      <tr><td>주간 대시보드</td><td class="pick y">●</td><td class="y">●</td></tr>
+      <tr><td>지난 문의 10건으로 품질 확인</td><td class="pick y">●</td><td class="y">●</td></tr>
+      <tr><td>인수인계 30분 · 2주 무상 수정</td><td class="pick y">●</td><td class="y">●</td></tr>
+      <tr><td>기존 홈페이지 폼 연결</td><td class="pick">가능한 폼만</td><td class="y">●</td></tr>
+      <tr><td>업종별 분류·초안 규칙 설계</td><td class="pick n">—</td><td class="y">●</td></tr>
+      <tr><td>추가 채널·외부 연동</td><td class="pick n">—</td><td>협의</td></tr>
+      <tr class="sum"><td>가격</td><td class="pick">49.9만 원</td><td>79.9만 원<small>부터</small></td></tr>
+      <tr class="opt"><td>초기 고객 2곳 한정<small>일반 구축과 같은 내용. 후기·도입 사례 공개에 동의하시는 곳</small></td><td class="pick">29.9만 원</td><td class="n">—</td></tr>
+      <tr class="opt last"><td>유지보수<span>선택</span><small>오류 대응, 문구·분류 수정, 월 1회 점검.<br>받지 않아도 설치된 시스템은 그대로 돌아갑니다.</small></td><td class="pick">월 4.9만 원</td><td>월 4.9만 원</td></tr>
     </tbody>
   </table>
-  <p class="gnote">AI 사용료는 문의 100건에 몇천 원 정도로 예상합니다 (문의 길이에 따라 다름). 하루 처리 한도를 걸어 둡니다.</p>
+  <p class="gnote">사장님 계정에서 따로 나가는 비용: AI 사용료 문의 1건 약 30~50원(추정, AI를 끄면 0원), 문자 알림 건당 약 9원(쓸 때만).<br>구글 시트·이메일 알림은 무료입니다.</p>
   <div class="tb"><span>문의 자동 처리 · 데모</span><span>가상의 업체 '샘플인테리어'</span><span>07 / 07</span></div>
 </section>
 
