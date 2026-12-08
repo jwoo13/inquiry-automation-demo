@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>크몽 이미지 원본</title>
+<!--
+  크몽 썸네일(652×488, 4:3)과 상세 이미지(860px 폭) 원본입니다.
+  node tools/kmong/render.cjs 로 PNG(2배 해상도)를 docs/kmong/ 에 만듭니다.
+  03~05번은 docs/screenshots/ 에 실제 캡처(slack.png, sheet.png, dashboard.png)가 있을 때만 만들어집니다.
+-->
+<style>
+  :root {
+    --bg: #faf7f2; --surface: #ffffff; --ink: #1f2328; --muted: #5f6672; --line: #e7e1d8;
+    --accent: #2f5d50; --accent-soft: #e6efeb; --warn: #b42318; --warn-soft: #fdecea;
+    --mid: #8a5a00; --mid-soft: #fdf3dc;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 40px; background: #d9d4cc; display: flex; flex-direction: column; gap: 40px; align-items: flex-start;
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", sans-serif;
+    color: var(--ink); word-break: keep-all;
+  }
+  .slide { position: relative; overflow: hidden; flex: none; }
+
+  /* ---------- 썸네일 ---------- */
+  .thumb { width: 652px; height: 488px; background: var(--accent); color: #fff; padding: 44px 44px; }
+  .thumb .pill { display: inline-block; font-size: 17px; font-weight: 700; background: rgba(255,255,255,.16); border-radius: 999px; padding: 6px 14px; }
+  .thumb h1 { font-size: 54px; line-height: 1.18; letter-spacing: -1.5px; margin: 22px 0 14px; font-weight: 800; }
+  .thumb .sub { font-size: 21px; color: rgba(255,255,255,.82); font-weight: 600; }
+  .thumb .foot { position: absolute; left: 44px; bottom: 40px; font-size: 18px; font-weight: 700; color: rgba(255,255,255,.9); }
+  .mini {
+    position: absolute; right: 34px; bottom: 34px; width: 268px; background: #fff; color: var(--ink);
+    border-radius: 16px; padding: 16px 18px; box-shadow: 0 18px 40px rgba(0,0,0,.28); transform: rotate(-2deg);
+  }
+  .mini .chips { display: flex; gap: 6px; margin-bottom: 10px; }
+  .chip { font-size: 13px; font-weight: 700; border-radius: 999px; padding: 4px 10px; background: var(--accent-soft); color: var(--accent); }
+  .chip.hot { background: var(--warn-soft); color: var(--warn); }
+  .mini .line { font-size: 14px; font-weight: 700; margin-bottom: 10px; }
+  .bar { height: 8px; border-radius: 4px; background: #ece7df; margin: 6px 0; }
+  .mini .approve { margin-top: 12px; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 800; color: #fff; background: var(--accent); border-radius: 8px; padding: 6px 12px; }
+
+  /* ---------- 상세 이미지 공통 ---------- */
+  .detail { width: 860px; min-height: 1000px; background: var(--bg); padding: 64px 64px 56px; }
+  .eyebrow { font-size: 20px; font-weight: 800; color: var(--accent); letter-spacing: .5px; }
+  .detail h2 { font-size: 44px; line-height: 1.25; letter-spacing: -1.2px; margin: 12px 0 14px; font-weight: 800; }
+  .detail .lead { font-size: 22px; color: var(--muted); margin: 0 0 40px; line-height: 1.5; }
+  .note { font-size: 16px; color: var(--muted); margin-top: 18px; text-align: center; }
+
+  /* 01 문제 */
+  .steps { display: flex; flex-direction: column; gap: 14px; }
+  .step { display: flex; align-items: center; gap: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px 26px; font-size: 24px; font-weight: 600; }
+  .step b { flex: none; width: 44px; height: 44px; border-radius: 50%; background: #efe9e0; color: var(--muted); display: grid; place-items: center; font-size: 20px; }
+  .banner { margin-top: 34px; background: var(--accent); color: #fff; border-radius: 18px; padding: 28px 32px; font-size: 28px; font-weight: 800; line-height: 1.4; }
+  .banner span { display: block; font-size: 20px; font-weight: 600; opacity: .85; margin-top: 6px; }
+
+  /* 02·03·04·05 화면 */
+  .frame { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 18px; box-shadow: 0 12px 32px rgba(31,35,40,.08); }
+  .frame img { display: block; width: 100%; border-radius: 10px; }
+  .frame.bare { background: none; border: 0; padding: 0; box-shadow: none; }
+  /* 03·04·05: 캡처가 가로로 길어서 높이를 내용에 맞춥니다 (아래 빈 공간 방지) */
+  .detail.fit { min-height: 0; }
+  /* 04: 시트 오른쪽 열(발송 시각~AI 모델)을 잘라 글자를 키웁니다 */
+  .crop { overflow: hidden; border-radius: 10px; }
+  .crop img { width: 136.5%; max-width: none; border-radius: 0; }
+  .tags { display: flex; flex-wrap: wrap; gap: 10px; margin: -18px 0 30px; }
+  .tags span { font-size: 19px; font-weight: 700; background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 7px 16px; }
+
+  /* 06 진행 순서 */
+  .timeline { display: flex; flex-direction: column; gap: 0; }
+  .tl { display: grid; grid-template-columns: 64px 1fr; gap: 22px; }
+  .tl .dot { display: flex; flex-direction: column; align-items: center; }
+  .tl .dot b { width: 52px; height: 52px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: 22px; font-weight: 800; }
+  .tl .dot i { flex: 1; width: 3px; background: #cfdcd6; margin: 6px 0; }
+  .tl:last-child .dot i { display: none; }
+  .tl .txt { padding: 6px 0 34px; }
+  .tl .txt strong { display: block; font-size: 27px; font-weight: 800; }
+  .tl .txt span { display: block; font-size: 20px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+
+  /* 07 패키지 */
+  .plans { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .plan { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 30px 28px; display: flex; flex-direction: column; }
+  .plan.std { border: 2px solid var(--accent); }
+  .plan h3 { font-size: 30px; margin: 0 0 6px; font-weight: 800; }
+  .plan .for { font-size: 18px; color: var(--muted); margin: 0 0 22px; line-height: 1.45; }
+  .plan ul { margin: 0 0 22px; padding: 0; list-style: none; }
+  .plan li { font-size: 20px; line-height: 1.4; padding: 11px 0 11px 34px; position: relative; border-top: 1px solid #f0ebe3; }
+  .plan li::before { content: "✓"; position: absolute; left: 4px; top: 10px; color: var(--accent); font-weight: 900; }
+  .plan li.plus { font-weight: 700; }
+  .plan .cost { margin-top: auto; font-size: 17px; color: var(--muted); background: var(--bg); border-radius: 10px; padding: 12px 14px; line-height: 1.45; }
+  .badge { align-self: flex-start; display: inline-block; font-size: 15px; font-weight: 800; color: #fff; background: var(--accent); border-radius: 999px; padding: 3px 12px; margin-bottom: 12px; }
+</style>
+</head>
+<body>
+
+<!-- 썸네일 652×488 -->
+<section class="slide thumb" data-name="00-thumbnail">
+  <span class="pill">작은 업체 문의 자동화</span>
+  <h1>문의 정리는 AI가<br>사장님은 승인만</h1>
+  <div class="sub">구글 시트 · 슬랙 · 답변 초안</div>
+  <div class="foot">문의 1건 = 승인 클릭 1번</div>
+  <div class="mini" aria-hidden="true">
+    <div class="chips"><span class="chip">AS·하자</span><span class="chip hot">긴급도 높음</span></div>
+    <div class="line">욕실 천장 누수, 아래층 피해</div>
+    <div class="bar" style="width: 100%"></div>
+    <div class="bar" style="width: 86%"></div>
+    <div class="bar" style="width: 64%"></div>
+    <div class="approve">✓ 승인</div>
+  </div>
+</section>
+
+<!-- 01 문제 -->
+<section class="slide detail" data-name="01-problem">
+  <div class="eyebrow">01 · 지금은</div>
+  <h2>문의 하나 들어오면<br>이만큼 손이 갑니다</h2>
+  <p class="lead">홈페이지, 메신저, 전화 메모… 들어오는 곳도 제각각입니다.</p>
+  <div class="steps">
+    <div class="step"><b>1</b>들어온 문의를 하나씩 열어 읽기</div>
+    <div class="step"><b>2</b>엑셀에 이름·연락처·내용 옮겨 적기</div>
+    <div class="step"><b>3</b>급한 건지, 견적인지 AS인지 판단하기</div>
+    <div class="step"><b>4</b>평수·예산·사진 등 더 물어볼 것 정리하기</div>
+    <div class="step"><b>5</b>답장을 처음부터 새로 쓰기</div>
+  </div>
+  <div class="banner">이 다섯 단계를 자동으로 처리합니다<span>담당자에게는 확인하고 승인하는 일만 남습니다</span></div>
+</section>
+
+<!-- 02 해결 -->
+<section class="slide detail" data-name="02-result" data-requires="tools/kmong/assets/result-card.png">
+  <div class="eyebrow">02 · 설치하면</div>
+  <h2>들어오는 순간<br>정리까지 끝납니다</h2>
+  <p class="lead">문의가 접수되면 AI가 바로 정리해 시트에 한 줄로 남깁니다.</p>
+  <div class="tags"><span>유형</span><span>긴급도</span><span>3줄 요약</span><span>빠진 정보</span><span>답변 초안</span></div>
+  <div class="frame bare"><img src="assets/result-card.png" alt=""></div>
+  <div class="note">데모 화면 · 가상의 업체와 예시 문의입니다</div>
+</section>
+
+<!-- 03 알림 -->
+<section class="slide detail fit" data-name="03-alert" data-requires="docs/screenshots/slack.png">
+  <div class="eyebrow">03 · 알림</div>
+  <h2>급한 문의는<br>담당자를 바로 부릅니다</h2>
+  <p class="lead">누수·하자처럼 급한 문의는 슬랙에서 담당자를 멘션합니다.</p>
+  <div class="frame"><img src="../../docs/screenshots/slack.png" alt=""></div>
+</section>
+
+<!-- 04 승인 -->
+<section class="slide detail fit" data-name="04-approve" data-requires="docs/screenshots/sheet.png">
+  <div class="eyebrow">04 · 승인</div>
+  <h2>확인하고 체크 한 번<br>승인 전엔 아무것도 나가지 않습니다</h2>
+  <p class="lead">초안은 시트에서 바로 고칠 수 있고, 고친 내용 그대로 발송됩니다.</p>
+  <div class="frame"><div class="crop"><img src="../../docs/screenshots/sheet.png" alt=""></div></div>
+</section>
+
+<!-- 05 대시보드 -->
+<section class="slide detail fit" data-name="05-dashboard" data-requires="docs/screenshots/dashboard.png">
+  <div class="eyebrow">05 · 한눈에</div>
+  <h2>이번 주 문의 몇 건?<br>어떤 문의가 많았나?</h2>
+  <p class="lead">주간 문의 수, 유형별 비율, 첫 응답까지 걸린 시간을 자동으로 셉니다.</p>
+  <div class="frame"><img src="../../docs/screenshots/dashboard.png" alt=""></div>
+</section>
+
+<!-- 06 진행 순서 -->
+<section class="slide detail" data-name="06-process">
+  <div class="eyebrow">06 · 진행 순서</div>
+  <h2>지금 쓰는 시트와 메신저에<br>그대로 붙여 드립니다</h2>
+  <p class="lead">새 프로그램을 배우실 필요가 없습니다.</p>
+  <div class="timeline">
+    <div class="tl"><div class="dot"><b>1</b><i></i></div><div class="txt"><strong>15분 무료 진단</strong><span>문의가 어디로 들어오고, 누가 어떻게 답하는지 듣습니다</span></div></div>
+    <div class="tl"><div class="dot"><b>2</b><i></i></div><div class="txt"><strong>견적 확정</strong><span>기본형·표준형 중 선택, 필요하면 맞춤 견적</span></div></div>
+    <div class="tl"><div class="dot"><b>3</b><i></i></div><div class="txt"><strong>설치 3~7일</strong><span>사장님 구글 계정에 설치하고, 과거 문의 10건으로 정리 품질을 함께 확인합니다</span></div></div>
+    <div class="tl"><div class="dot"><b>4</b><i></i></div><div class="txt"><strong>인수인계 30분</strong><span>승인하는 법, 설정 바꾸는 법을 알려 드립니다</span></div></div>
+    <div class="tl"><div class="dot"><b>5</b><i></i></div><div class="txt"><strong>2주 무상 수정</strong><span>문구와 분류 기준을 실제 문의에 맞게 다듬습니다</span></div></div>
+  </div>
+</section>
+
+<!-- 07 패키지 -->
+<section class="slide detail" data-name="07-packages">
+  <div class="eyebrow">07 · 패키지</div>
+  <h2>AI 없이 시작하고<br>필요할 때 켜세요</h2>
+  <p class="lead">같은 구조라서 기본형에서 표준형으로 바로 바꿀 수 있습니다.</p>
+  <div class="plans">
+    <div class="plan">
+      <h3>기본형</h3>
+      <p class="for">문의를 놓치지 않는 것부터<br>시작하고 싶은 곳</p>
+      <ul>
+        <li>문의 → 구글 시트 자동 저장</li>
+        <li>키워드로 유형·긴급도 분류</li>
+        <li>급한 문의 슬랙 멘션</li>
+        <li>정해진 틀 답장 + 승인 발송</li>
+        <li>주간 대시보드</li>
+      </ul>
+      <div class="cost">AI 사용료 없음</div>
+    </div>
+    <div class="plan std">
+      <span class="badge">추천</span>
+      <h3>표준형</h3>
+      <p class="for">답장 쓰는 시간까지<br>줄이고 싶은 곳</p>
+      <ul>
+        <li>기본형의 모든 기능</li>
+        <li class="plus">AI가 문맥을 읽고 분류</li>
+        <li class="plus">3줄 요약 + 빠진 정보 정리</li>
+        <li class="plus">문의마다 맞춘 답변 초안</li>
+        <li>AI 장애 시 기본형으로 전환</li>
+      </ul>
+      <div class="cost">AI 사용료는 사장님 계정에서 결제<br>(100건에 몇천 원 수준, 추정)</div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

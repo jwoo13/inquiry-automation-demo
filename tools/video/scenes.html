@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>60초 시연 영상 장면</title>
+<!--
+  60초 시연 영상의 장면입니다. tools/video/render.cjs 가 render(t)를 0~60초까지 1/30초씩 불러 프레임을 찍습니다.
+  브라우저에서 바로 열면 ?t=12.5 처럼 특정 시점을 볼 수 있고, ?play 를 붙이면 실제 속도로 재생합니다.
+  사용하는 화면: tools/video/assets/ (capture-landing.cjs, 시트 승인 전후 캡처), docs/screenshots/ (슬랙·대시보드)
+-->
+<style>
+  :root { --bg: #faf7f2; --ink: #1f2328; --muted: #5f6672; --line: #e7e1d8; --accent: #2f5d50; --accent-soft: #e6efeb; --hl: #f0a020; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", sans-serif; color: var(--ink); word-break: keep-all; }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); }
+  .layer { position: absolute; inset: 0; opacity: 0; }
+
+  /* 랜딩 페이지: 캡처를 이어 붙여 한 장의 긴 페이지처럼 씁니다 */
+  #cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1653px; transform-origin: 0 0; }
+  #cam img { position: absolute; left: 0; width: 1920px; height: 1080px; }
+
+  /* 확대가 필요할 때 위쪽 내용이 단계 표시와 겹쳐 보이지 않게 */
+  #topfade { position: absolute; left: 0; top: 0; width: 1920px; height: 170px; background: linear-gradient(var(--bg) 35%, rgba(250,247,242,0)); opacity: 0; }
+
+  /* 슬랙·시트·대시보드 카드. .zoom 은 장면 안에서 특정 부분을 확대할 때 씁니다 */
+  .zoom { position: absolute; inset: 0; transform-origin: 0 0; }
+  .card { position: absolute; left: 50%; transform-origin: 50% 50%; border-radius: 24px; box-shadow: 0 24px 64px rgba(31,35,40,.16); }
+  .card .wrap { position: relative; }
+  .card img { display: block; width: 100%; height: auto; }
+  #slack-card { width: 1760px; top: 330px; padding: 30px; background: #1a1d21; }
+  #sheet-card { width: 1836px; top: 300px; padding: 18px; background: #fff; border: 1px solid var(--line); }
+  #sheet-card .wrap { overflow: hidden; border-radius: 6px; }
+  #sheet-card img { width: 1806px; max-width: none; margin-left: -6px; }
+  #sheet-after { position: absolute; left: 0; top: 0; opacity: 0; }
+  #dash-card { width: 1596px; top: 140px; padding: 18px; background: #fff; border: 1px solid var(--line); }
+  .scene-tag { position: absolute; left: 0; top: -58px; font-size: 26px; font-weight: 800; color: var(--accent); }
+  #slack-card .scene-tag { top: -62px; }
+
+  /* 강조 상자 */
+  .hl { position: absolute; left: 0; top: 0; border: 4px solid var(--hl); border-radius: 12px; box-shadow: 0 0 0 8px rgba(240,160,32,.22); opacity: 0; pointer-events: none; }
+  .hl b { position: absolute; left: -4px; bottom: calc(100% + 12px); white-space: nowrap; font-size: 24px; font-weight: 800; color: #fff; background: var(--ink); border-radius: 10px; padding: 8px 14px; }
+  .hl.below b { bottom: auto; top: calc(100% + 12px); }
+  .hl b:empty { display: none; }
+
+  /* 커서 */
+  #cursor { position: absolute; left: 0; top: 0; width: 44px; height: 58px; opacity: 0; transform-origin: 3px 3px; filter: drop-shadow(0 3px 6px rgba(0,0,0,.35)); }
+  .ripple { position: absolute; left: 0; top: 0; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; border: 4px solid var(--hl); opacity: 0; }
+
+  /* 단계 표시 */
+  #steps { position: absolute; top: 34px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; padding: 8px; background: rgba(255,255,255,.96); border: 1px solid var(--line); border-radius: 999px; box-shadow: 0 8px 24px rgba(31,35,40,.10); opacity: 0; }
+  #steps span { font-size: 22px; font-weight: 700; color: var(--muted); padding: 8px 18px; border-radius: 999px; white-space: nowrap; }
+  #steps span.on { background: var(--accent); color: #fff; }
+
+  /* 자막 */
+  #cap { position: absolute; left: 50%; bottom: 70px; transform: translateX(-50%); max-width: 1600px; text-align: center; font-size: 42px; font-weight: 800; letter-spacing: -0.5px; color: #fff; background: rgba(31,35,40,.88); border-radius: 22px; padding: 18px 40px; opacity: 0; white-space: nowrap; }
+  #note { position: absolute; right: 36px; bottom: 22px; font-size: 18px; color: var(--muted); opacity: .9; }
+
+  /* 마지막 화면 */
+  #end { background: var(--accent); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  #end .l1 { font-size: 38px; font-weight: 700; opacity: .85; }
+  #end .l2 { font-size: 92px; font-weight: 900; line-height: 1.22; letter-spacing: -2px; margin: 22px 0 40px; }
+  #end .l3 { font-size: 40px; font-weight: 700; }
+  #end .l4 { margin-top: 44px; font-size: 32px; font-weight: 800; color: var(--accent); background: #fff; border-radius: 999px; padding: 16px 40px; }
+  #end .l5 { position: absolute; bottom: 28px; font-size: 20px; opacity: .7; }
+  #end > div { opacity: 0; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="layer" id="landing">
+    <div id="cam">
+      <img id="s1" src="assets/s1-hero.png" style="top:0" alt="">
+      <img id="s2" src="assets/s2-form.png" style="top:573px" alt="">
+      <img id="s3" src="assets/s3-filled.png" style="top:573px;opacity:0" alt="">
+      <img id="s4" src="assets/s4-loading.png" style="top:573px;opacity:0" alt="">
+      <img id="s5" src="assets/s5-result.png" style="top:573px;opacity:0" alt="">
+    </div>
+  </div>
+
+  <div id="topfade"></div>
+
+  <div class="layer" id="slack"><div class="zoom" id="slack-zoom">
+    <div class="card" id="slack-card">
+      <div class="scene-tag">슬랙 알림 채널</div>
+      <div class="wrap"><img id="slack-img" src="../../docs/screenshots/slack.png" alt=""></div>
+    </div>
+  </div></div>
+
+  <div class="layer" id="sheet"><div class="zoom" id="sheet-zoom">
+    <div class="card" id="sheet-card">
+      <div class="scene-tag">구글 시트 · 문의 탭</div>
+      <div class="wrap">
+        <img id="sheet-before" src="assets/sheet-before.png" alt="">
+        <img id="sheet-after" src="assets/sheet-after.png" alt="">
+      </div>
+    </div>
+  </div></div>
+
+  <div class="layer" id="dash"><div class="zoom" id="dash-zoom">
+    <div class="card" id="dash-card">
+      <div class="scene-tag">구글 시트 · 대시보드 탭</div>
+      <div class="wrap"><img id="dash-img" src="../../docs/screenshots/dashboard.png" alt=""></div>
+    </div>
+  </div></div>
+
+  <div class="layer" id="end">
+    <div class="l1">문의 1건 처리</div>
+    <div class="l2">복사·붙여넣기 0번<br>승인 클릭 1번</div>
+    <div class="l3">우리 업체 문의 양식으로 15분 무료 진단</div>
+    <div class="l4">크몽 메시지로 편하게 문의하세요</div>
+    <div class="l5">데모 화면 · 샘플인테리어는 가상의 업체입니다</div>
+  </div>
+
+  <div class="hl" id="hlA"><b></b></div>
+  <div class="hl" id="hlB"><b></b></div>
+  <div class="ripple" id="rp1"></div>
+  <div class="ripple" id="rp2"></div>
+  <svg id="cursor" viewBox="0 0 22 29"><path d="M1.5 1.5 L1.5 23 L7 18 L10.6 26.5 L14.2 25 L10.7 16.7 L18 16.7 Z" fill="#1f2328" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg>
+  <div id="steps"><span>① 문의 접수</span><span>② AI 정리</span><span>③ 슬랙 알림</span><span>④ 확인·승인</span><span>⑤ 대시보드</span></div>
+  <div id="cap"></div>
+  <div id="note">데모 화면 · 가상의 업체와 예시 문의입니다</div>
+</div>
+
+<script>
+  const DURATION = 60;
+  const $ = id => document.getElementById(id);
+
+  // ---------- 시간 도우미 ----------
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const lerp = (a, b, x) => a + (b - a) * x;
+  const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const seg = (t, t0, t1) => ease(clamp((t - t0) / (t1 - t0)));
+  // a~b 사이에서 보이고, 앞뒤 d초 동안 서서히 나타나고 사라짐
+  const win = (t, a, b, d = .3) => (t < a || t > b) ? 0 : Math.min(clamp((t - a) / d), clamp((b - t) / d));
+  // [[시각, 값...], ...] 사이를 부드럽게 잇습니다
+  function track(t, keys) {
+    if (t <= keys[0][0]) return keys[0].slice(1);
+    for (let i = 0; i < keys.length - 1; i++) {
+      const [t0, ...a] = keys[i], [t1, ...b] = keys[i + 1];
+      if (t <= t1) { const x = seg(t, t0, t1); return a.map((v, j) => lerp(v, b[j], x)); }
+    }
+    return keys[keys.length - 1].slice(1);
+  }
+
+  // ---------- 랜딩 페이지 카메라 ----------
+  // 페이지 좌표 (cx, cy)가 화면 가운데에 오도록, 배율 s
+  const CAM = [
+    [0, 960, 540, 1], [5, 960, 420, 1.1],          // 첫 화면, 제목 쪽으로 천천히
+    [6.4, 930, 993, 1.45], [7.7, 930, 993, 1.45],  // 문의 폼 위쪽 (예시 버튼)
+    [8.7, 930, 1293, 1.45], [11.2, 930, 1293, 1.45], // 채워진 폼과 '문의 보내기'
+    [12.6, 1225, 895, 2.25], [21.4, 1225, 895, 2.32], // 결과: 유형·긴급도·요약·빠진 정보
+    [22.9, 1225, 1201, 2.15], [30, 1225, 1201, 2.22], // 결과: 답변 초안
+  ];
+  // 카드 장면 확대: [시각, 화면 가운데(960,500)로 올 점 x, y, 배율]. 배율 1일 때는 점이 (960,500)이어야 움직임이 없습니다.
+  const ZOOMS = {
+    'slack-zoom': [[29.9, 960, 500, 1], [33.2, 960, 500, 1], [34.2, 716, 425, 1.4], [37.1, 716, 425, 1.42]],
+    'sheet-zoom': [[36.9, 960, 500, 1], [40.4, 960, 500, 1], [41.6, 1178, 509, 1.75], [48.1, 1178, 509, 1.78]],
+    'dash-zoom': [[47.9, 960, 500, 1], [48.7, 960, 500, 1], [49.7, 400, 367, 1.9], [51.4, 400, 367, 1.92], [52.4, 1253, 519, 1.15], [55.3, 1253, 519, 1.17]],
+  };
+  const SCROLL = 573; // 문의 섹션 캡처의 스크롤 위치
+  // 결과 카드 안 블록 (랜딩 캡처 기준, 화면 좌표 → 페이지 좌표는 y + SCROLL)
+  const BLOCK = {
+    chips: { x: 993, y: 195.7, w: 464, h: 28.8 },
+    summary: { x: 993, y: 238.5, w: 464, h: 103.6 },
+    missing: { x: 993, y: 356.1, w: 464, h: 129.2 },
+    draft: { x: 993, y: 499.3, w: 464, h: 258.3 },
+  };
+  let camNow = [960, 540, 1];
+  const camRect = r => { const [cx, cy, s] = camNow; return { x: 960 + (r.x - cx) * s, y: 540 + (r.y + SCROLL - cy) * s, w: r.w * s, h: r.h * s }; };
+  const camPoint = (x, y) => { const [cx, cy, s] = camNow; return [960 + (x - cx) * s, 540 + (y - cy) * s]; };
+  // 캡처 이미지 안 좌표 → 화면 좌표
+  function imgRect(img, natW, r) {
+    const b = img.getBoundingClientRect(); const k = b.width / natW;
+    return { x: b.left + r.x * k, y: b.top + r.y * k, w: r.w * k, h: r.h * k };
+  }
+  const box = (x0, y0, x1, y1) => ({ x: x0, y: y0, w: x1 - x0, h: y1 - y0 });
+
+  // ---------- 장면 시간표 ----------
+  const CAPTIONS = [
+    [0.3, 5.0, '견적 문의 하나 들어오면, 지금 몇 번 복사·붙여넣기 하세요?'],
+    [5.4, 11.8, '고객이 문의를 남기면'],
+    [12.2, 21.6, 'AI가 유형·긴급도·요약·빠진 정보를 정리하고'],
+    [22.0, 29.7, '답장 초안까지 써 둡니다'],
+    [30.3, 36.8, '긴급 건은 담당자를 바로 부르고'],
+    [37.3, 47.7, '담당자는 확인하고 승인만 누르면 됩니다'],
+    [48.3, 54.8, '한 주 문의 흐름은 대시보드로'],
+  ];
+  const STEPS = [[5.0, 0], [11.0, 1], [30.0, 2], [37.0, 3], [48.0, 4]];
+  const PAD = 10;
+  const HIGHLIGHTS = [
+    { a: 12.7, b: 14.7, rect: () => camRect(BLOCK.chips), label: '' },
+    { a: 14.7, b: 17.3, rect: () => camRect(BLOCK.summary), label: '' },
+    { a: 17.3, b: 21.3, rect: () => camRect(BLOCK.missing), label: '' },
+    { a: 23.2, b: 29.6, rect: () => camRect(BLOCK.draft), label: '' },
+    { a: 30.9, b: 33.2, rect: () => imgRect($('slack-img'), 1568, box(84, 28, 940, 75)), label: '' },
+    { a: 34.2, b: 36.7, rect: () => imgRect($('slack-img'), 1568, box(118, 30, 218, 75)), label: '' },
+    { a: 37.8, b: 40.3, rect: () => sheetRect(box(0, 0, 954, 332)), label: 'AI가 채운 칸', pos: 'below' },
+    { a: 42.6, b: 47.6, rect: () => sheetRect(box(955, 214, 1363, 332)), label: '승인 → 발송 상태 기록 (데모라 실제 메일은 생략)', pos: 'below' },
+    { a: 49.6, b: 51.5, rect: () => imgRect($('dash-img'), 1494, box(0, 67, 423, 228)), label: '전체·이번 주 문의, 답변 대기, 평균 첫 응답', pos: 'below' },
+    { a: 52.3, b: 54.8, rect: () => imgRect($('dash-img'), 1494, box(577, 67, 1479, 625)), label: '유형별 비율' },
+  ];
+  // 시트 캡처 (왼쪽 6px는 CSS로 잘라 보여 줍니다. 위치 계산은 이미지 기준이라 그대로 맞습니다)
+  const sheetRect = r => imgRect($('sheet-before'), 1568, r);
+
+  // 커서와 클릭
+  const CLICKS = [7.1, 9.2, 42.1];
+
+  function render(t) {
+    // ---- 랜딩 ----
+    camNow = track(t, CAM);
+    const [cx, cy, s] = camNow;
+    $('cam').style.transform = `translate(${960 - cx * s}px, ${540 - cy * s}px) scale(${s})`;
+    $('s3').style.opacity = clamp((t - 7.25) / .12);
+    $('s4').style.opacity = clamp((t - 9.35) / .12);
+    $('s5').style.opacity = clamp((t - 11.0) / .25);
+    $('landing').style.opacity = t < 30 ? 1 : clamp(1 - (t - 30) / .5);
+
+    // ---- 카드 장면 (들어올 때 살짝 떠오르고, 머무는 동안 아주 천천히 다가옴) ----
+    const card = (layer, el, a, b) => {
+      const o = win(t, a, b, .5);
+      $(layer).style.opacity = o;
+      const enter = seg(t, a, a + .7);
+      const sc = lerp(.97, 1, enter) * lerp(1, 1.02, clamp((t - a) / (b - a)));
+      el.style.transform = `translateX(-50%) translateY(${lerp(30, 0, enter)}px) scale(${sc})`;
+    };
+    card('slack', $('slack-card'), 29.9, 37.1);
+    card('sheet', $('sheet-card'), 36.9, 48.1);
+    card('dash', $('dash-card'), 47.9, 55.3);
+    $('sheet-after').style.opacity = clamp((t - 42.25) / .15);
+    Object.entries(ZOOMS).forEach(([id, keys]) => {
+      const [qx, qy, z] = track(t, keys);
+      $(id).style.transform = `translate(${960 - qx * z}px, ${500 - qy * z}px) scale(${z})`;
+      $(id).querySelector('.scene-tag').style.opacity = clamp((1.15 - z) / .1); // 확대하면 장면 이름은 숨김
+    });
+    $('topfade').style.opacity = t < 30.3 ? clamp((s - 1.2) / .25) : 0;
+
+    // ---- 마지막 화면 ----
+    $('end').style.opacity = clamp((t - 55.0) / .6);
+    [...$('end').children].forEach((el, i) => {
+      const x = seg(t, 55.4 + i * .45, 56.1 + i * .45);
+      el.style.opacity = x; el.style.transform = `translateY(${lerp(24, 0, x)}px)`;
+    });
+
+    // ---- 강조 상자 ----
+    const active = HIGHLIGHTS.filter(h => t >= h.a - .01 && t <= h.b + .01);
+    ['hlA', 'hlB'].forEach((id, i) => {
+      const el = $(id); const h = active[i];
+      if (!h) { el.style.opacity = 0; return; }
+      const r = h.rect(); const o = win(t, h.a, h.b, .25); const grow = lerp(1.04, 1, seg(t, h.a, h.a + .3));
+      el.style.left = (r.x - PAD) + 'px'; el.style.top = (r.y - PAD) + 'px';
+      el.style.width = (r.w + PAD * 2) + 'px'; el.style.height = (r.h + PAD * 2) + 'px';
+      el.style.opacity = o; el.style.transform = `scale(${grow})`;
+      el.classList.toggle('below', h.pos === 'below' || r.y - PAD < 170);
+      el.firstElementChild.textContent = h.label;
+    });
+
+    // ---- 커서 ----
+    let cur = null, curO = 0;
+    if (t >= 5.9 && t <= 10.3) {
+      // 페이지 좌표: 예시 버튼 (718, 845), 문의 보내기 (517, 1506)
+      const [x, y] = track(t, [[6.0, 1300, 1333], [7.0, 718, 845], [8.0, 718, 845], [9.1, 517, 1506]]);
+      cur = camPoint(x, y); curO = win(t, 5.9, 10.3, .3);
+    } else if (t >= 40.3 && t <= 43.8) {
+      const target = sheetRect(box(1006, 273, 1006, 273));
+      const x = seg(t, 40.5, 41.8);
+      cur = [lerp(1560, target.x, x), lerp(960, target.y, x)]; curO = win(t, 40.3, 43.8, .3);
+    }
+    const cu = $('cursor');
+    if (cur) {
+      const press = CLICKS.some(c => t >= c && t < c + .14) ? .85 : 1;
+      cu.style.opacity = curO; cu.style.transform = `translate(${cur[0] - 3}px, ${cur[1] - 3}px) scale(${press})`;
+    } else cu.style.opacity = 0;
+    // 클릭 물결
+    const rps = [$('rp1'), $('rp2')]; rps.forEach(r => r.style.opacity = 0);
+    let ri = 0;
+    CLICKS.forEach(c => {
+      if (t < c || t > c + .6 || !cur || ri > 1) return;
+      const x = (t - c) / .6; const r = rps[ri++];
+      r.style.opacity = (1 - x) * .9;
+      r.style.transform = `translate(${cur[0]}px, ${cur[1]}px) scale(${1 + x * 3.2})`;
+    });
+
+    // ---- 단계 표시 ----
+    $('steps').style.opacity = win(t, 5.0, 55.0, .4);
+    let step = -1; STEPS.forEach(([ts, i]) => { if (t >= ts) step = i; });
+    [...$('steps').children].forEach((el, i) => el.classList.toggle('on', i === step));
+
+    // ---- 자막 ----
+    const c = CAPTIONS.find(([a, b]) => t >= a && t <= b);
+    const cap = $('cap');
+    if (c) {
+      const o = win(t, c[0], c[1], .3);
+      if (cap.textContent !== c[2]) cap.textContent = c[2];
+      cap.style.opacity = o; cap.style.transform = `translateX(-50%) translateY(${lerp(12, 0, seg(t, c[0], c[0] + .3))}px)`;
+    } else cap.style.opacity = 0;
+    $('note').style.opacity = t < 55 ? .9 : 0;
+  }
+
+  window.DURATION = DURATION;
+  window.render = render;
+  window.ready = (async () => {
+    await document.fonts.ready;
+    await Promise.all([...document.images].map(img => img.decode().catch(() => { throw new Error('이미지를 못 읽음: ' + img.src); })));
+    render(0);
+  })();
+
+  // 브라우저에서 직접 볼 때: ?t=12.5 또는 ?play
+  const q = new URLSearchParams(location.search);
+  window.ready.then(() => {
+    if (q.has('t')) render(Number(q.get('t')));
+    if (q.has('play')) { const t0 = performance.now(); const loop = () => { const t = (performance.now() - t0) / 1000; render(t % DURATION); requestAnimationFrame(loop); }; loop(); }
+  });
+</script>
+</body>
+</html>

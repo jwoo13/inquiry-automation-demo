@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>15초 세로 영상 장면</title>
+<!--
+  인스타 릴스·유튜브 쇼츠용 15초 세로 영상(1080×1920)입니다. node tools/video/render.cjs --short 로 만듭니다.
+  docs/portfolio.md 의 '짧은 버전' 순서: 문의 보내기 3초 → AI 정리 결과 4초 → 슬랙 알림 3초 → 승인 3초 → 마지막 문구 2초
+  브라우저에서 ?t=5 처럼 특정 시점을, ?play 로 실제 속도 재생을 볼 수 있습니다.
+-->
+<style>
+  :root { --bg: #faf7f2; --ink: #1f2328; --muted: #5f6672; --line: #e7e1d8; --accent: #2f5d50; --hl: #f0a020; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--bg); }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", sans-serif; color: var(--ink); word-break: keep-all; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: var(--bg); }
+
+  #brand { position: absolute; top: 150px; left: 0; width: 100%; text-align: center; font-size: 32px; font-weight: 800; color: var(--accent); }
+  .title { position: absolute; top: 215px; left: 0; width: 100%; text-align: center; font-size: 68px; font-weight: 900; line-height: 1.24; letter-spacing: -1.5px; white-space: pre-line; opacity: 0; }
+
+  /* 화면 창: 장면이 이 안에서 바뀝니다 */
+  #view { position: absolute; left: 40px; top: 470px; width: 1000px; height: 1150px; border-radius: 34px; overflow: hidden; background: #fff; border: 1px solid var(--line); box-shadow: 0 28px 70px rgba(31,35,40,.16); }
+  .scene { position: absolute; inset: 0; opacity: 0; }
+  #cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1653px; transform-origin: 0 0; }
+  #cam img { position: absolute; left: 0; width: 1920px; height: 1080px; }
+  #slack { background: #1a1d21; }
+  /* 슬랙 캡처(가로로 긴 한 장)를 줄 단위로 잘라 휴대폰 화면처럼 세로로 쌓습니다. 글자는 캡처 그대로입니다. */
+  #slack-col { position: absolute; left: 40px; top: 0; display: flex; flex-direction: column; align-items: flex-start; transform-origin: 460px 50%; }
+  #slack-col .row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  #slack-col .pc { flex: none; position: relative; overflow: hidden; }
+  #slack-col .pc img { position: absolute; display: block; }
+  .zimg { position: absolute; left: 0; top: 0; transform-origin: 0 0; display: block; }
+  #sheet-after { opacity: 0; }
+
+  #note { position: absolute; top: 1650px; left: 0; width: 100%; text-align: center; font-size: 24px; color: var(--muted); }
+
+  .hl { position: absolute; left: 0; top: 0; border: 5px solid var(--hl); border-radius: 14px; box-shadow: 0 0 0 9px rgba(240,160,32,.22); opacity: 0; }
+  .hl b { position: absolute; left: -5px; top: calc(100% + 14px); white-space: nowrap; font-size: 30px; font-weight: 800; color: #fff; background: var(--ink); border-radius: 12px; padding: 10px 16px; }
+  .hl b:empty { display: none; }
+  #cursor { position: absolute; left: 0; top: 0; width: 58px; height: 76px; opacity: 0; transform-origin: 4px 4px; filter: drop-shadow(0 3px 6px rgba(0,0,0,.35)); }
+  .ripple { position: absolute; left: 0; top: 0; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; border: 5px solid var(--hl); opacity: 0; }
+
+  #end { position: absolute; inset: 0; background: var(--accent); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; opacity: 0; padding-bottom: 160px; }
+  #end > div { opacity: 0; }
+  #end .l1 { font-size: 50px; font-weight: 700; opacity: .85; }
+  #end .l2 { font-size: 112px; font-weight: 900; line-height: 1.2; letter-spacing: -3px; margin: 30px 0 50px; }
+  #end .l3 { font-size: 46px; font-weight: 700; }
+  #end .l4 { margin-top: 56px; font-size: 42px; font-weight: 800; color: var(--accent); background: #fff; border-radius: 999px; padding: 20px 48px; }
+  #end .l5 { margin-top: 40px; font-size: 26px; opacity: .75; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="brand">인테리어 문의 자동 처리</div>
+  <div class="title" id="t0">고객이 문의를 남기면</div>
+  <div class="title" id="t1">AI가 요약하고{BR}답장 초안까지 써 두고</div>
+  <div class="title" id="t2">급한 건은 슬랙으로{BR}담당자를 바로 부르고</div>
+  <div class="title" id="t3">확인하고{BR}승인 체크 한 번</div>
+
+  <div id="view">
+    <div class="scene" id="landing">
+      <div id="cam">
+        <img id="s1" src="assets/s1-hero.png" style="top:0" alt="">
+        <img id="s2" src="assets/s2-form.png" style="top:573px" alt="">
+        <img id="s3" src="assets/s3-filled.png" style="top:573px;opacity:0" alt="">
+        <img id="s4" src="assets/s4-loading.png" style="top:573px;opacity:0" alt="">
+        <img id="s5" src="assets/s5-result.png" style="top:573px;opacity:0" alt="">
+      </div>
+    </div>
+    <div class="scene" id="slack"><div id="slack-col"></div></div>
+    <div class="scene" id="sheet">
+      <img class="zimg" id="sheet-before" src="assets/sheet-before.png" alt="">
+      <img class="zimg" id="sheet-after" src="assets/sheet-after.png" alt="">
+    </div>
+  </div>
+  <div id="note">데모 화면 · 샘플인테리어는 가상의 업체입니다</div>
+
+  <div class="hl" id="hlA"><b></b></div>
+  <div class="ripple" id="rp1"></div>
+  <svg id="cursor" viewBox="0 0 22 29"><path d="M1.5 1.5 L1.5 23 L7 18 L10.6 26.5 L14.2 25 L10.7 16.7 L18 16.7 Z" fill="#1f2328" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg>
+
+  <div id="end">
+    <div class="l1">문의 1건 처리</div>
+    <div class="l2">복사·붙여넣기 0번<br>승인 클릭 1번</div>
+    <div class="l3">인테리어·시공 업체 문의 자동화</div>
+    <div class="l4">크몽에서 문의하세요</div>
+    <div class="l5">데모 화면 · 가상의 업체입니다</div>
+  </div>
+</div>
+
+<script>
+  const DURATION = 15;
+  const $ = id => document.getElementById(id);
+  document.querySelectorAll('.title').forEach(el => { el.textContent = el.textContent.replace('{BR}', '\n'); });
+
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const lerp = (a, b, x) => a + (b - a) * x;
+  const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const seg = (t, t0, t1) => ease(clamp((t - t0) / (t1 - t0)));
+  const win = (t, a, b, d = .2) => (t < a || t > b) ? 0 : Math.min(clamp((t - a) / d), clamp((b - t) / d));
+  function track(t, keys) {
+    if (t <= keys[0][0]) return keys[0].slice(1);
+    for (let i = 0; i < keys.length - 1; i++) {
+      const [t0, ...a] = keys[i], [t1, ...b] = keys[i + 1];
+      if (t <= t1) { const x = seg(t, t0, t1); return a.map((v, j) => lerp(v, b[j], x)); }
+    }
+    return keys[keys.length - 1].slice(1);
+  }
+
+  // 화면 창(#view) 위치와 가운데
+  const VIEW = { x: 40, y: 470, cx: 500, cy: 575 };
+  const SCROLL = 573;
+  // 랜딩 카메라: 페이지 좌표 (cx, cy)를 창 가운데로, 배율 s
+  const CAM = [
+    [0, 695, 1098, 1.9], [0.9, 695, 1098, 1.9], [1.7, 695, 1273, 1.9], [2.9, 695, 1273, 1.9],
+    [3.4, 1225, 930, 1.95], [4.9, 1225, 930, 1.98], [5.5, 1225, 1201, 1.95], [7.0, 1225, 1201, 1.97],
+  ];
+  // 캡처 이미지 확대: 이미지 좌표 (qx, qy)를 창 가운데로, 배율 z
+  const ZOOM = {
+    'sheet-before': [[10.0, 1010, 168, 0.98], [10.25, 1010, 168, 0.98], [10.85, 1160, 190, 2.2], [13, 1160, 190, 2.26]],
+  };
+  const BLOCK = {
+    chips: { x: 993, y: 195.7, w: 464, h: 28.8 },
+    summary: { x: 993, y: 238.5, w: 464, h: 103.6 },
+    draft: { x: 993, y: 499.3, w: 464, h: 258.3 },
+  };
+  let cam = CAM[0].slice(1);
+  const pageToStage = (x, y) => { const [cx, cy, s] = cam; return [VIEW.x + VIEW.cx + (x - cx) * s, VIEW.y + VIEW.cy + (y - cy) * s]; };
+  const camRect = r => { const [x, y] = pageToStage(r.x, r.y + SCROLL); return { x, y, w: r.w * cam[2], h: r.h * cam[2] }; };
+  let zoomNow = {};
+  const imgToStage = (id, x, y) => { const [qx, qy, z] = zoomNow[id]; return [VIEW.x + VIEW.cx + (x - qx) * z, VIEW.y + VIEW.cy + (y - qy) * z]; };
+  const imgRect = (id, x0, y0, x1, y1) => { const [x, y] = imgToStage(id, x0, y0); const z = zoomNow[id][2]; return { x, y, w: (x1 - x0) * z, h: (y1 - y0) * z }; };
+
+  // 슬랙 캡처 조각: [이름, x0, y0, x1, y1] (캡처 1568×259 기준 좌표)
+  const SZ = 1.5;
+  const SLACK = [
+    ['row', [['av', 12, 4, 82, 70], ['name', 84, 2, 345, 34]]],
+    ['t1', 84, 36, 506, 72], ['t2', 507, 36, 864, 72], ['gap', 14],
+    ['q', 80, 74, 700, 178], ['gap', 14],
+    ['m1', 84, 180, 660, 215], ['m2', 662, 180, 1158, 215], ['gap', 6],
+    ['l1', 84, 215, 541, 252], ['l2', 543, 215, 1080, 252],
+  ];
+  const piece = ([name, x0, y0, x1, y1]) => {
+    const d = document.createElement('div'); d.className = 'pc'; d.id = 'pc-' + name;
+    Object.assign(d.style, { width: (x1 - x0) * SZ + 'px', height: (y1 - y0) * SZ + 'px' });
+    const img = new Image(); img.src = '../../docs/screenshots/slack.png'; img.alt = '';
+    Object.assign(img.style, { width: 1568 * SZ + 'px', height: 259 * SZ + 'px', left: -x0 * SZ + 'px', top: -y0 * SZ + 'px' });
+    d.append(img); d.dataset.x0 = x0; d.dataset.y0 = y0; return d;
+  };
+  SLACK.forEach(it => {
+    if (it[0] === 'gap') { const g = document.createElement('div'); g.style.height = it[1] + 'px'; $('slack-col').append(g); }
+    else if (it[0] === 'row') { const r = document.createElement('div'); r.className = 'row'; it[1].forEach(p => r.append(piece(p))); $('slack-col').append(r); }
+    else $('slack-col').append(piece(it));
+  });
+  $('slack-col').style.top = (1150 - $('slack-col').offsetHeight) / 2 + 'px';
+  // 캡처 좌표의 상자를 화면 좌표로 (조각의 현재 위치·확대를 그대로 따름)
+  const slackRect = (name, x0, y0, x1, y1) => {
+    const el = $('pc-' + name), r = el.getBoundingClientRect(), k = r.width / el.offsetWidth * SZ;
+    return { x: r.left + (x0 - el.dataset.x0) * k, y: r.top + (y0 - el.dataset.y0) * k, w: (x1 - x0) * k, h: (y1 - y0) * k };
+  };
+
+  const TITLES = [[-1, 3.0], [3.0, 7.0], [7.0, 10.0], [10.0, 13.0]];
+  const HIGHLIGHTS = [
+    { a: 3.5, b: 4.4, rect: () => camRect(BLOCK.chips) },
+    { a: 4.4, b: 5.3, rect: () => camRect(BLOCK.summary) },
+    { a: 5.6, b: 6.9, rect: () => camRect(BLOCK.draft) },
+    { a: 7.4, b: 9.8, rect: () => slackRect('t1', 118, 38, 218, 72) },
+    { a: 11.4, b: 12.9, rect: () => imgRect('sheet-before', 1057, 214, 1363, 332), label: '발송 상태 기록 (데모라 메일은 생략)' },
+  ];
+  const CLICKS = [0.6, 2.1, 11.1];
+
+  function render(t) {
+    // 제목
+    TITLES.forEach(([a, b], i) => {
+      const o = win(t, a, b, .2); const el = $('t' + i);
+      el.style.opacity = o; el.style.transform = `translateY(${lerp(16, 0, seg(t, a, a + .25))}px)`;
+    });
+    $('brand').style.opacity = t < 13 ? 1 : 0;
+
+    // 랜딩
+    cam = track(t, CAM);
+    const [cx, cy, s] = cam;
+    $('cam').style.transform = `translate(${VIEW.cx - cx * s}px, ${VIEW.cy - cy * s}px) scale(${s})`;
+    $('s3').style.opacity = clamp((t - 0.75) / .1);
+    $('s4').style.opacity = clamp((t - 2.25) / .1);
+    $('s5').style.opacity = clamp((t - 3.0) / .2);
+    $('landing').style.opacity = t < 7 ? 1 : clamp(1 - (t - 7) / .25);
+    $('slack').style.opacity = win(t, 6.9, 10.15, .25);
+    $('sheet').style.opacity = win(t, 9.9, 13.2, .25);
+
+    // 확대 이미지
+    Object.entries(ZOOM).forEach(([id, keys]) => {
+      zoomNow[id] = track(t, keys);
+      const [qx, qy, z] = zoomNow[id];
+      const tr = `translate(${VIEW.cx - qx * z}px, ${VIEW.cy - qy * z}px) scale(${z})`;
+      $(id).style.transform = tr;
+      if (id === 'sheet-before') $('sheet-after').style.transform = tr;
+    });
+    $('sheet-after').style.opacity = clamp((t - 11.25) / .12);
+    $('slack-col').style.transform = `scale(${lerp(0.97, 1.03, clamp((t - 7) / 3))})`;
+
+    // 마지막 화면
+    $('end').style.opacity = clamp((t - 13.0) / .3);
+    [...$('end').children].forEach((el, i) => {
+      const x = seg(t, 13.1 + i * .18, 13.5 + i * .18);
+      el.style.opacity = i === 4 ? x * .75 : x; el.style.transform = `translateY(${lerp(24, 0, x)}px)`;
+    });
+
+    // 강조 상자
+    const h = HIGHLIGHTS.find(h => t >= h.a && t <= h.b);
+    const hl = $('hlA');
+    if (h) {
+      const r = h.rect(), P = 10;
+      hl.style.left = (r.x - P) + 'px'; hl.style.top = (r.y - P) + 'px';
+      hl.style.width = (r.w + P * 2) + 'px'; hl.style.height = (r.h + P * 2) + 'px';
+      hl.style.opacity = win(t, h.a, h.b, .18); hl.style.transform = `scale(${lerp(1.04, 1, seg(t, h.a, h.a + .25))})`;
+      hl.firstElementChild.textContent = h.label || '';
+    } else hl.style.opacity = 0;
+
+    // 커서
+    let cur = null, curO = 0;
+    if (t <= 2.7) {
+      const [x, y] = track(t, [[0, 900, 1250], [0.5, 718, 845], [1.0, 718, 845], [2.0, 517, 1506]]);
+      cur = pageToStage(x, y); curO = t < 2.4 ? 1 : clamp(1 - (t - 2.4) / .3);
+    } else if (t >= 10.1 && t <= 12.0) {
+      const target = imgToStage('sheet-before', 1006, 273);
+      const x = seg(t, 10.2, 11.0);
+      cur = [lerp(860, target[0], x), lerp(1560, target[1], x)]; curO = win(t, 10.1, 12.0, .2);
+    }
+    const cu = $('cursor');
+    if (cur) {
+      const press = CLICKS.some(c => t >= c && t < c + .12) ? .85 : 1;
+      cu.style.opacity = curO; cu.style.transform = `translate(${cur[0] - 4}px, ${cur[1] - 4}px) scale(${press})`;
+    } else cu.style.opacity = 0;
+    const rp = $('rp1'); rp.style.opacity = 0;
+    CLICKS.forEach(c => {
+      if (t < c || t > c + .5 || !cur) return;
+      const x = (t - c) / .5;
+      rp.style.opacity = (1 - x) * .9; rp.style.transform = `translate(${cur[0]}px, ${cur[1]}px) scale(${1 + x * 3})`;
+    });
+  }
+
+  window.DURATION = DURATION;
+  window.render = render;
+  window.ready = (async () => {
+    await document.fonts.ready;
+    await Promise.all([...document.images].map(img => img.decode().catch(() => { throw new Error('이미지를 못 읽음: ' + img.src); })));
+    render(0);
+  })();
+  const q = new URLSearchParams(location.search);
+  window.ready.then(() => {
+    if (q.has('t')) render(Number(q.get('t')));
+    if (q.has('play')) { const t0 = performance.now(); const loop = () => { render(((performance.now() - t0) / 1000) % DURATION); requestAnimationFrame(loop); }; loop(); }
+  });
+</script>
+</body>
+</html>

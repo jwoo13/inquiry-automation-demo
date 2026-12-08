@@ -1,0 +1,21 @@
+{
+  "name": "inquiry-automation-demo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "작은 업체용 문의 자동 처리 데모 (구글 시트 + Apps Script + Claude + 슬랙)",
+  "scripts": {
+    "test": "node test/run-tests.js && node test/gas-tool.test.mjs",
+    "gas:login": "clasp login",
+    "gas:create": "node tools/gas.mjs create",
+    "gas:push": "node tools/gas.mjs push",
+    "gas:deploy": "node tools/gas.mjs deploy",
+    "gas:open": "clasp open-script",
+    "gas:logs": "clasp tail-logs"
+  },
+  "devDependencies": {
+    "@google/clasp": "^3.4.1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
