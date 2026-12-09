@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>위시켓 포트폴리오 표지</title>
+<!--
+  위시켓 포트폴리오 표지(480×480). 크몽 썸네일(tools/kmong/slides.html 00)과 같은 디자인을 정사각형으로 옮긴 것입니다.
+  node tools/sales/render.cjs 로 소개서와 함께 docs/sales/wishket-cover.png (2배 해상도)를 만듭니다.
+-->
+<style>
+  :root { --ink: #151a18; --brand: #2f5d50; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #cfcfca; padding: 40px; font-family: "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif; word-break: keep-all; -webkit-font-smoothing: antialiased; }
+  .cover { position: relative; overflow: hidden; width: 480px; height: 480px; background: var(--ink); color: #fff; }
+  .grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px); background-size: 32px 32px; background-position: 8px 8px; }
+  .kicker { position: absolute; left: 36px; top: 36px; height: 24px; display: flex; align-items: center; font-size: 14px; font-weight: 700; letter-spacing: .04em; color: rgba(255,255,255,.75); }
+  h1 { position: absolute; left: 33px; top: 76px; font-size: 52px; line-height: 58px; font-weight: 900; letter-spacing: -2.6px; }
+  h1 .o { background: var(--brand); padding: 0 6px 0 4px; margin-left: -2px; }
+  .dim { position: absolute; left: 36px; top: 216px; width: 172px; }
+  .dim span { display: block; text-align: center; font-size: 14px; font-weight: 700; color: rgba(255,255,255,.8); margin-top: 8px; }
+  .shot { position: absolute; left: 232px; top: 256px; width: 248px; height: 224px; overflow: hidden; }
+  .shot img { position: absolute; left: 0; top: 0; width: 400px; display: block; max-width: none; }
+  .foot { position: absolute; left: 36px; top: 372px; font-size: 15px; font-weight: 600; color: rgba(255,255,255,.75); line-height: 24px; }
+</style>
+</head>
+<body>
+<section class="cover">
+  <div class="grid"></div>
+  <div class="kicker">구글 시트 · Apps Script · Claude</div>
+  <h1>문의 정리는 AI가,<br>답장은 <span class="o">승인만.</span></h1>
+  <div class="dim">
+    <svg width="172" height="16" viewBox="0 0 172 16"><g stroke="rgba(255,255,255,.7)" stroke-width="1.5"><line x1="0" y1="8" x2="172" y2="8"/><line x1="0.75" y1="0" x2="0.75" y2="16"/><line x1="171.25" y1="0" x2="171.25" y2="16"/><line x1="-4" y1="12" x2="4" y2="4"/><line x1="168" y1="12" x2="176" y2="4"/></g></svg>
+    <span>문의 1건 = 승인 1번</span>
+  </div>
+  <div class="shot"><img src="../video/assets/s6-result-card.png" alt=""></div>
+  <div class="foot">구글 시트 저장<br>이메일·문자 알림<br>AI 답장 초안</div>
+</section>
+</body>
+</html>

@@ -6,6 +6,7 @@
  * 필요: Playwright (tools/kmong/render.cjs 와 같음)
  * 결과: docs/sales/leaflet.pdf  인쇄용 A4 한 장
  *       docs/sales/leaflet.png  휴대폰으로 보여 줄 때 (A4 비율, 2배 해상도)
+ *       docs/sales/wishket-cover.png  위시켓 포트폴리오 표지 (480×480의 2배, tools/sales/wishket-cover.html)
  */
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -35,6 +36,13 @@ const fileUrl = p => 'file://' + p.split(path.sep).join('/');
 
   await page.locator('.sheet').screenshot({ path: path.join(OUT, 'leaflet.png') });
   await page.pdf({ path: path.join(OUT, 'leaflet.pdf'), format: 'A4', printBackground: true, preferCSSPageSize: true });
+
+  // 위시켓 포트폴리오 표지
+  await page.goto(fileUrl(path.join(__dirname, 'wishket-cover.html')));
+  await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(() => Promise.all([...document.images].map(img => img.decode().catch(() => {}))));
+  await page.locator('.cover').screenshot({ path: path.join(OUT, 'wishket-cover.png') });
+
   await browser.close();
-  console.log('만든 파일: docs/sales/leaflet.pdf, docs/sales/leaflet.png');
+  console.log('만든 파일: docs/sales/leaflet.pdf, docs/sales/leaflet.png, docs/sales/wishket-cover.png');
 })().catch(err => { console.error(err); process.exit(1); });
