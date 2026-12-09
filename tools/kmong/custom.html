@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>크몽 이미지 원본 · 구글 시트 맞춤 자동화</title>
+<!--
+  두 번째 크몽 상품(구글 시트 맞춤 자동화, docs/kmong-listing-custom.md)의 썸네일입니다.
+  node tools/kmong/render.cjs custom.html 로 docs/kmong/custom-00-thumbnail.png 를 만듭니다.
+  첫 상품 썸네일(slides.html 00)과 같은 틀이고, 오른쪽 아래 시트는 캡처가 아니라 글자로 조판한 예시입니다.
+-->
+<style>
+  :root { --ink: #151a18; --muted: #6b716d; --brand: #2f5d50; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    padding: 40px; background: #cfcfca; display: flex; flex-direction: column; gap: 40px; align-items: flex-start;
+    font-family: "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif; color: var(--ink); word-break: keep-all;
+    -webkit-font-smoothing: antialiased;
+  }
+  .slide { position: relative; overflow: hidden; flex: none; }
+
+  .thumb { width: 652px; height: 488px; background: var(--ink); color: #fff; }
+  .thumb .grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px); background-size: 32px 32px; background-position: 8px 8px; }
+  .thumb .kicker { position: absolute; left: 40px; top: 40px; height: 32px; display: flex; align-items: center; font-size: 15px; font-weight: 700; letter-spacing: .04em; color: rgba(255,255,255,.75); }
+  .thumb h1 { position: absolute; left: 37px; top: 88px; font-size: 60px; line-height: 64px; font-weight: 900; letter-spacing: -3px; }
+  .thumb h1 .o { background: var(--brand); padding: 0 6px 0 4px; margin-left: -2px; }
+  .thumb .dim { position: absolute; left: 40px; top: 248px; width: 288px; }
+  .thumb .dim span { display: block; text-align: center; font-size: 15px; font-weight: 700; color: rgba(255,255,255,.8); margin-top: 8px; }
+  .thumb .foot { position: absolute; left: 40px; top: 392px; font-size: 16px; font-weight: 600; color: rgba(255,255,255,.75); line-height: 24px; }
+
+  /* 오른쪽 아래: 시트 한 장 (상태를 바꾸면 메일이 나가는 예) */
+  .sheet { position: absolute; left: 360px; top: 264px; width: 330px; height: 240px; background: #f2f2ee; color: var(--ink); padding: 22px 0 0 20px; }
+  .sheet b { display: block; font-size: 15px; font-weight: 800; letter-spacing: -.3px; }
+  .sheet table { border-collapse: collapse; margin-top: 12px; width: 310px; font-size: 12.5px; }
+  .sheet th { text-align: left; font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: .04em; padding: 0 0 6px; border-bottom: 2px solid var(--ink); }
+  .sheet td { padding: 8px 0; border-bottom: 1px solid #d6d6d0; white-space: nowrap; }
+  .sheet td.st { font-weight: 700; }
+  .sheet td.ok { color: var(--brand); font-weight: 800; }
+  .sheet td.wait { color: var(--muted); }
+</style>
+</head>
+<body>
+
+<section class="slide thumb" data-name="custom-00-thumbnail">
+  <div class="grid"></div>
+  <div class="kicker">구글 시트 · Apps Script 맞춤 자동화</div>
+  <h1>손으로 하던 시트 일,<br>이제 <span class="o">자동으로.</span></h1>
+  <div class="dim">
+    <svg width="288" height="16" viewBox="0 0 288 16"><g stroke="rgba(255,255,255,.7)" stroke-width="1.5"><line x1="0" y1="8" x2="288" y2="8"/><line x1="0.75" y1="0" x2="0.75" y2="16"/><line x1="287.25" y1="0" x2="287.25" y2="16"/><line x1="-4" y1="12" x2="4" y2="4"/><line x1="284" y1="12" x2="292" y2="4"/></g></svg>
+    <span>지금 쓰는 양식 그대로</span>
+  </div>
+  <div class="foot">기록 · 메일 발송 · 정기 보고<br>문서 PDF · 문자·슬랙 알림</div>
+  <div class="sheet">
+    <b>신청 시트</b>
+    <table>
+      <thead><tr><th>접수</th><th>상태</th><th>안내 메일</th></tr></thead>
+      <tbody>
+        <tr><td>12. 08</td><td class="st">예약 확정</td><td class="ok">자동 발송</td></tr>
+        <tr><td>12. 08</td><td class="st">상담 완료</td><td class="ok">자동 발송</td></tr>
+        <tr><td>12. 09</td><td class="st">입금 확인</td><td class="ok">자동 발송</td></tr>
+        <tr><td>12. 09</td><td class="st">접수</td><td class="wait">대기</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+</body>
+</html>

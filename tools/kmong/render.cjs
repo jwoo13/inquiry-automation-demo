@@ -27,7 +27,8 @@ const fileUrl = p => 'file://' + p.split(path.sep).join('/');
 
   // 슬라이드 저장
   const page = await browser.newPage({ viewport: { width: 1000, height: 1200 }, deviceScaleFactor: 2 });
-  await page.goto(fileUrl(path.join(__dirname, 'slides.html')));
+  // 다른 원본을 쓰려면 파일 이름을 넘깁니다: node tools/kmong/render.cjs custom.html
+  await page.goto(fileUrl(path.join(__dirname, process.argv[2] || 'slides.html')));
   await page.evaluate(() => document.fonts.ready);
   const slides = await page.locator('.slide').all();
   const made = [];
