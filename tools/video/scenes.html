@@ -9,7 +9,7 @@
   사용하는 화면: tools/video/assets/ (capture-landing.cjs, 시트 승인 전후 캡처), docs/screenshots/ (슬랙·대시보드)
 -->
 <style>
-  /* 랜딩·크몽 이미지와 같은 디자인: 흰 바탕, 검정 선, 포인트 색은 초록 하나 */
+  /* 랜딩과 같은 디자인: 흰 바탕, 검정 선, 포인트 색은 초록 하나 */
   :root { --bg: #f3f3ef; --ink: #151a18; --muted: #646a66; --hair: #d5d7d2; --brand: #2f5d50; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); }
@@ -78,7 +78,7 @@
   #cap { position: absolute; left: 50%; bottom: 64px; transform: translateX(-50%); max-width: 1600px; text-align: center; font-size: 42px; font-weight: 800; letter-spacing: -1px; color: #fff; background: var(--ink); padding: 18px 40px; opacity: 0; white-space: nowrap; }
   #note { position: absolute; right: 36px; bottom: 20px; font-size: 18px; color: var(--muted); opacity: .9; }
 
-  /* 마지막 화면: 크몽 썸네일과 같은 검정 바탕 + 모눈 */
+  /* 마지막 화면: 검정 바탕 + 모눈 */
   #end { background-color: var(--ink); background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px); background-size: 48px 48px; background-position: 0 0; color: #fff; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding-left: 240px; }
   #end .l1 { font-size: 34px; font-weight: 700; color: #c9ccc8; }
   #end .l2 { font-size: 112px; font-weight: 900; line-height: 1.12; letter-spacing: -5px; margin: 18px 0 0; }
@@ -143,8 +143,8 @@
     <div class="l1">문의 1건 처리</div>
     <div class="l2">복사·붙여넣기 0번,<br><span>승인 클릭 1번</span></div>
     <div class="dim"><i></i></div>
-    <div class="l3">우리 업체 문의 양식으로 15분 무료 진단</div>
-    <div class="l4">크몽 메시지로 편하게 문의하세요</div>
+    <div class="l3">구글 시트 · Apps Script · Claude로 만든 문의 자동 처리</div>
+    <div class="l4">개인 포트폴리오 프로젝트</div>
     <div class="l5">데모 화면 · 샘플인테리어는 가상의 업체입니다</div>
   </div>
 

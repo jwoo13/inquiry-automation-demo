@@ -5,9 +5,9 @@
 <title>15초 세로 영상 장면</title>
 <!--
   인스타 릴스·유튜브 쇼츠용 15초 세로 영상(1080×1920)입니다. node tools/video/render.cjs --short 로 만듭니다.
-  docs/portfolio.md 의 '짧은 버전' 순서: 문의 보내기 3초 → AI 정리 결과 4초 → 슬랙 알림 3초 → 승인 3초 → 마지막 문구 2초
+  장면 순서: 문의 보내기 3초 → AI 정리 결과 4초 → 슬랙 알림 3초 → 승인 3초 → 마지막 문구 2초
   브라우저에서 ?t=5 처럼 특정 시점을, ?play 로 실제 속도 재생을 볼 수 있습니다.
-  디자인은 랜딩·크몽 이미지와 같습니다: 흰 바탕, 검정 선, 포인트 색은 초록 하나.
+  디자인은 랜딩과 같습니다: 흰 바탕, 검정 선, 포인트 색은 초록 하나.
   슬랙 알림과 시트 승인 칸은 캡처를 키우면 흐려져서, 실제로 기록된 문구·값을 글자로 다시 조판했습니다.
 -->
 <style>
@@ -71,7 +71,7 @@
   #cursor { position: absolute; left: 0; top: 0; width: 58px; height: 76px; opacity: 0; transform-origin: 4px 4px; filter: drop-shadow(0 3px 6px rgba(0,0,0,.35)); }
   .ripple { position: absolute; left: 0; top: 0; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; border: 5px solid var(--brand); opacity: 0; }
 
-  /* 마지막 화면: 크몽 썸네일과 같은 검정 바탕 + 모눈 */
+  /* 마지막 화면: 검정 바탕 + 모눈 */
   #end { position: absolute; inset: 0; background-color: var(--ink); background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px); background-size: 48px 48px; color: #fff; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 0 0 120px 80px; opacity: 0; }
   #end > div { opacity: 0; }
   #end .l1 { font-size: 44px; font-weight: 700; color: #c9ccc8; }
@@ -135,7 +135,7 @@
     <div class="l2">복사·붙여넣기 0번,<br><span>승인 클릭 1번</span></div>
     <div class="dim"><i></i></div>
     <div class="l3">인테리어·시공 업체 문의 자동화</div>
-    <div class="l4">크몽에서 문의하세요</div>
+    <div class="l4">개인 포트폴리오 프로젝트</div>
     <div class="l5">데모 화면 · 가상의 업체입니다</div>
   </div>
 </div>
